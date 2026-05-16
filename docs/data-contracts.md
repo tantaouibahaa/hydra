@@ -12,6 +12,7 @@ Hydra data should move through typed contracts:
 - `HolderPosition` records top-holder snapshots from the Data API.
 - `DomainConfig` records the first-domain source watchlist and market selection rules.
 - `DomainMarketCandidate` records why a market matched a Hydra domain.
+- `DomainReplaySummary` records the local source, book, signal, and paper-intent artifacts available for one domain market.
 - `ParsedRule` records machine-readable market rules and parser confidence.
 - `MarketSignal` records evidence-backed strategy output.
 - `OrderIntent` records paper or future live order intent.

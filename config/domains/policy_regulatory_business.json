@@ -67,6 +67,7 @@
   ],
   "watch_sources": [
     {
+      "source_id": "sec_press_releases",
       "name": "SEC Press Releases",
       "url": "https://www.sec.gov/newsroom/press-releases",
       "source_type": "html",
@@ -74,6 +75,7 @@
       "keywords": ["sec", "filing", "settlement", "enforcement", "approval"]
     },
     {
+      "source_id": "federal_reserve_press_releases",
       "name": "Federal Reserve Press Releases",
       "url": "https://www.federalreserve.gov/newsevents/pressreleases.htm",
       "source_type": "html",
@@ -81,6 +83,7 @@
       "keywords": ["federal reserve", "fed", "interest rate", "fomc"]
     },
     {
+      "source_id": "fda_press_announcements",
       "name": "FDA Press Announcements",
       "url": "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
       "source_type": "html",
@@ -88,6 +91,7 @@
       "keywords": ["fda", "approval", "drug", "device"]
     },
     {
+      "source_id": "ftc_press_releases",
       "name": "FTC Press Releases",
       "url": "https://www.ftc.gov/news-events/news/press-releases",
       "source_type": "html",
@@ -95,6 +99,7 @@
       "keywords": ["ftc", "antitrust", "merger", "settlement"]
     },
     {
+      "source_id": "doj_news",
       "name": "DOJ News",
       "url": "https://www.justice.gov/news",
       "source_type": "html",
@@ -102,6 +107,7 @@
       "keywords": ["doj", "justice", "antitrust", "lawsuit"]
     },
     {
+      "source_id": "cftc_press_releases",
       "name": "CFTC Press Releases",
       "url": "https://www.cftc.gov/PressRoom/PressReleases/index.htm",
       "source_type": "html",
@@ -109,6 +115,7 @@
       "keywords": ["cftc", "enforcement", "commodity", "derivatives"]
     },
     {
+      "source_id": "congress",
       "name": "Congress",
       "url": "https://www.congress.gov/",
       "source_type": "html",
@@ -116,6 +123,7 @@
       "keywords": ["congress", "bill", "senate", "house"]
     },
     {
+      "source_id": "federal_register_current_documents",
       "name": "Federal Register Current Documents",
       "url": "https://www.federalregister.gov/documents/current",
       "source_type": "html",

@@ -7,6 +7,7 @@ from hydra_schemas.sources import SourceEvent
 STOPWORDS = {
     "about",
     "after",
+    "and",
     "available",
     "based",
     "before",
@@ -26,6 +27,7 @@ STOPWORDS = {
     "resolved",
     "resolution",
     "this",
+    "the",
     "will",
     "with",
 }

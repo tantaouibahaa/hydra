@@ -16,6 +16,8 @@ The first domain slice is deliberately narrow:
 policy/regulatory/business config -> Gamma market sample -> domain matcher -> candidate markets -> source/link/replay jobs
 ```
 
+Configured domain sources are collected through the same `collect_html_source_event` path as ad hoc source collection, so raw payload persistence and local metadata writes stay consistent. The domain link job then links configured source events to domain market candidates before replay summaries are generated.
+
 The current paper-only decision path is:
 
 ```text

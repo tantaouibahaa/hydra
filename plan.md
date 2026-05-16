@@ -26,6 +26,9 @@ Implemented:
 - CLOB book fixture/live collector path and executable market-state calculator.
 - Data API trade and holder fixture/live collector paths.
 - Policy/regulatory/business domain config, official-source watchlist, and market candidate filter.
+- Domain source collection through the configured watchlist.
+- Domain source-to-candidate linking from local metadata.
+- Domain replay artifact summary from local metadata.
 - Conservative rule parser with manual-review flags.
 - HTML authoritative-source parser.
 - Deterministic source-to-market linker.

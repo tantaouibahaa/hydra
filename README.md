@@ -101,6 +101,26 @@ PYTHONPATH=packages:. python scripts/collect_domain_markets.py \
   --metadata-backend none
 ```
 
+The same domain config can drive source collection. This fetches the configured official source URL unless a fixture is supplied:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_domain_sources.py \
+  --domain policy_regulatory_business \
+  --source sec_press_releases
+```
+
+To see what Hydra currently has for one domain market in local metadata:
+
+```bash
+PYTHONPATH=packages:. python scripts/link_domain_sources.py \
+  --domain policy_regulatory_business \
+  --market-id policy-market-1
+
+PYTHONPATH=packages:. python scripts/domain_replay_summary.py \
+  --domain policy_regulatory_business \
+  --market-id policy-market-1
+```
+
 A deterministic replay window can be built from fixture artifacts:
 
 ```bash

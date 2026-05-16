@@ -14,7 +14,6 @@ def summarize_strategy_performance(
     market_id: str | None = None,
 ) -> list[StrategyPerformanceSummary]:
     signal_by_id = {signal.signal_id: signal for signal in signals}
-    intent_by_id = {intent.intent_id: intent for intent in intents}
     fill_by_intent_id = {fill.intent_id: fill for fill in fills}
     attribution_by_intent_id = {item.intent_id: item for item in attributions}
 
