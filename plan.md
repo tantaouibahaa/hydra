@@ -32,6 +32,7 @@ Implemented:
 - Explicit paper order intent helper and paper adapter.
 - Deterministic replay-window builder from source, market-state, signal, and paper-intent artifacts.
 - Replay-window loading from local JSONL metadata by market id.
+- Paper-fill simulation and mark-to-market attribution.
 - Yes/No complement discrepancy scanner.
 - Fixture-backed tests and `scripts/dev_bootstrap.sh` validation.
 

@@ -111,6 +111,19 @@ PYTHONPATH=packages:. python scripts/scan_discrepancy.py \
   --size 10
 ```
 
+Paper intents can be converted into simulated fills and marked to a later book:
+
+```bash
+PYTHONPATH=packages:. python scripts/simulate_paper_fill.py \
+  --entry-book-fixture tests/fixtures/polymarket/sample_book.json \
+  --mark-book-fixture tests/fixtures/polymarket/sample_book.json \
+  --market-id sample-market-1 \
+  --token-id 123 \
+  --side buy \
+  --price 0.60 \
+  --size 50
+```
+
 The collector also writes local metadata JSONL by default:
 
 ```text
@@ -122,6 +135,8 @@ The collector also writes local metadata JSONL by default:
 .hydra-data/metadata/market_source_links.jsonl
 .hydra-data/metadata/signals.jsonl
 .hydra-data/metadata/order_intents.jsonl
+.hydra-data/metadata/simulated_fills.jsonl
+.hydra-data/metadata/fill_attributions.jsonl
 .hydra-data/metadata/trades.jsonl
 .hydra-data/metadata/holders.jsonl
 ```
@@ -150,6 +165,7 @@ The scaffold includes:
 - Data API trade and holder normalizers.
 - Deterministic replay windows from collected artifacts.
 - Replay-window loading from local JSONL metadata.
+- Paper-fill simulation and mark-to-market attribution.
 - Yes/No complement discrepancy scanner.
 - A conservative rule parser that flags uncertainty.
 - SQL migration starters.

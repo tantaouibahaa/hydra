@@ -10,7 +10,7 @@ from hydra_schemas.markets import CanonicalMarket
 from hydra_schemas.signals import MarketSignal
 from hydra_schemas.trades import HolderPosition, MarketTrade
 from hydra_schemas.sources import SourceEvent
-from hydra_schemas.execution import OrderIntent
+from hydra_schemas.execution import FillAttribution, OrderIntent, SimulatedFill
 
 
 class LocalMetadataStore:
@@ -41,6 +41,12 @@ class LocalMetadataStore:
 
     def save_order_intent(self, intent: OrderIntent) -> None:
         self._append_model("order_intents.jsonl", intent)
+
+    def save_simulated_fill(self, fill: SimulatedFill) -> None:
+        self._append_model("simulated_fills.jsonl", fill)
+
+    def save_fill_attribution(self, attribution: FillAttribution) -> None:
+        self._append_model("fill_attributions.jsonl", attribution)
 
     def save_trade(self, trade: MarketTrade) -> None:
         self._append_model("trades.jsonl", trade)
@@ -86,3 +92,12 @@ class LocalMetadataStore:
 
     def list_order_intents(self) -> list[OrderIntent]:
         return [OrderIntent.model_validate(row) for row in self.read_jsonl("order_intents.jsonl")]
+
+    def list_simulated_fills(self) -> list[SimulatedFill]:
+        return [SimulatedFill.model_validate(row) for row in self.read_jsonl("simulated_fills.jsonl")]
+
+    def list_fill_attributions(self) -> list[FillAttribution]:
+        return [
+            FillAttribution.model_validate(row)
+            for row in self.read_jsonl("fill_attributions.jsonl")
+        ]
