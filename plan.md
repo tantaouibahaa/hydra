@@ -24,21 +24,23 @@ Implemented:
 - Postgres migration starter and adapter path for raw events and canonical markets.
 - Gamma market metadata collector and normalizer.
 - CLOB book fixture/live collector path and executable market-state calculator.
+- Data API trade and holder fixture/live collector paths.
 - Conservative rule parser with manual-review flags.
 - HTML authoritative-source parser.
 - Deterministic source-to-market linker.
 - Review-only source-reaction signal builder.
 - Explicit paper order intent helper and paper adapter.
+- Deterministic replay-window builder from source, market-state, signal, and paper-intent artifacts.
+- Yes/No complement discrepancy scanner.
 - Fixture-backed tests and `scripts/dev_bootstrap.sh` validation.
 
 Not implemented yet:
 
-- Real ClickHouse writes for high-volume books/trades.
-- Data API trades and holders collectors.
+- Verified ClickHouse writes against a running local ClickHouse container.
 - CLOB WebSocket ingestion.
-- Durable replay-window queries.
+- Durable replay-window queries backed by local metadata or ClickHouse.
 - Strategy performance attribution.
-- Discrepancy scanner.
+- Grouped-event and negative-risk discrepancy scanners beyond simple Yes/No complements.
 - Any live execution adapter.
 
 ## Recommended Stack

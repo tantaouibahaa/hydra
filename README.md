@@ -78,6 +78,33 @@ PYTHONPATH=packages:. python scripts/paper_decision.py \
   --size 10
 ```
 
+Data API trades and holders can be normalized from fixtures:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_trades.py --fixture tests/fixtures/polymarket/sample_trade.json
+PYTHONPATH=packages:. python scripts/collect_holders.py --fixture tests/fixtures/polymarket/sample_holders.json
+```
+
+A deterministic replay window can be built from fixture artifacts:
+
+```bash
+PYTHONPATH=packages:. python scripts/replay_window.py \
+  --source-fixture tests/fixtures/sources/regulator_release.html \
+  --market-fixture tests/fixtures/polymarket/sample_market.json \
+  --book-fixture tests/fixtures/polymarket/sample_book.json \
+  --source example-regulator
+```
+
+The first structural scanner checks Yes/No complement pricing:
+
+```bash
+PYTHONPATH=packages:. python scripts/scan_discrepancy.py \
+  --yes-book-fixture tests/fixtures/polymarket/sample_yes_book.json \
+  --no-book-fixture tests/fixtures/polymarket/sample_no_book.json \
+  --market-id sample-market-1 \
+  --size 10
+```
+
 The collector also writes local metadata JSONL by default:
 
 ```text
@@ -86,6 +113,8 @@ The collector also writes local metadata JSONL by default:
 .hydra-data/metadata/book_snapshots.jsonl
 .hydra-data/metadata/executable_market_states.jsonl
 .hydra-data/metadata/source_events.jsonl
+.hydra-data/metadata/trades.jsonl
+.hydra-data/metadata/holders.jsonl
 ```
 
 To write metadata to Postgres instead, start the local stack, apply migrations, and pass `--metadata-backend postgres`:
@@ -109,6 +138,9 @@ The scaffold includes:
 - Executable CLOB book-state calculation.
 - HTML source-event parsing and deterministic source-to-market linking.
 - Review-only source-reaction signals and explicit paper order intents.
+- Data API trade and holder normalizers.
+- Deterministic replay windows from collected artifacts.
+- Yes/No complement discrepancy scanner.
 - A conservative rule parser that flags uncertainty.
 - SQL migration starters.
 - Unit tests for storage, market normalization, and rule parsing.

@@ -7,6 +7,7 @@ from hydra_schemas.books import ExecutableMarketState, OrderBookSnapshot
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.links import MarketSourceLink
 from hydra_schemas.markets import CanonicalMarket
+from hydra_schemas.trades import HolderPosition, MarketTrade
 from hydra_schemas.sources import SourceEvent
 
 
@@ -32,6 +33,12 @@ class LocalMetadataStore:
 
     def save_market_source_link(self, link: MarketSourceLink) -> None:
         self._append_model("market_source_links.jsonl", link)
+
+    def save_trade(self, trade: MarketTrade) -> None:
+        self._append_model("trades.jsonl", trade)
+
+    def save_holder_position(self, holder: HolderPosition) -> None:
+        self._append_model("holders.jsonl", holder)
 
     def _append_model(self, filename: str, model: BaseModel) -> None:
         target = self.root_dir / filename

@@ -1,0 +1,13 @@
+{
+  "token": "123",
+  "holders": [
+    {
+      "proxyWallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839",
+      "asset": "123",
+      "amount": 25,
+      "outcomeIndex": 0,
+      "name": "Example Holder",
+      "pseudonym": "holder"
+    }
+  ]
+}

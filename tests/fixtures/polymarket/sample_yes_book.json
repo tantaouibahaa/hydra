@@ -1,0 +1,11 @@
+{
+  "market": "sample-market-1",
+  "token_id": "yes-token",
+  "timestamp": "2026-06-01T12:00:00Z",
+  "bids": [
+    {"price": "0.47", "size": "50"}
+  ],
+  "asks": [
+    {"price": "0.48", "size": "50"}
+  ]
+}

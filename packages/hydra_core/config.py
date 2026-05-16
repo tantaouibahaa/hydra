@@ -15,6 +15,7 @@ class Settings(BaseSettings):
 
     gamma_base_url: str = "https://gamma-api.polymarket.com"
     clob_base_url: str = "https://clob.polymarket.com"
+    data_api_base_url: str = "https://data-api.polymarket.com"
     request_timeout_seconds: float = Field(default=15.0, gt=0)
 
     postgres_dsn: str = "postgresql://hydra:hydra@localhost:5432/hydra"

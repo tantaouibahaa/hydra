@@ -1,0 +1,17 @@
+{
+  "proxyWallet": "0x56687bf447db6ffa42ffe2204a05edaa20f55839",
+  "side": "BUY",
+  "asset": "123",
+  "conditionId": "0xdd22472e552920b8438158ea7238bfadfa4f736aa4cee91a6b86c39ead110917",
+  "size": 25,
+  "price": 0.58,
+  "timestamp": 1780315200,
+  "title": "Will the example regulator approve the product by June 30, 2026?",
+  "slug": "will-example-regulator-approve-product",
+  "eventSlug": "example-regulator-product",
+  "outcome": "Yes",
+  "outcomeIndex": 0,
+  "name": "Example Trader",
+  "pseudonym": "example",
+  "transactionHash": "0xabc"
+}

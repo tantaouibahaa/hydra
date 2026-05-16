@@ -8,6 +8,9 @@ Hydra data should move through typed contracts:
 - `ExecutableMarketState` records bid, ask, midpoint, spread, and size-adjusted fill prices.
 - `SourceEvent` records parsed authoritative-source documents.
 - `MarketSourceLink` records deterministic source-to-market link evidence.
+- `MarketTrade` records public Data API trades.
+- `HolderPosition` records top-holder snapshots from the Data API.
 - `ParsedRule` records machine-readable market rules and parser confidence.
 - `MarketSignal` records evidence-backed strategy output.
 - `OrderIntent` records paper or future live order intent.
+- `ReplayWindow` records a replayable bundle of market, source, market-state, signal, and paper-intent artifacts.
