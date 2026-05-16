@@ -124,6 +124,12 @@ PYTHONPATH=packages:. python scripts/simulate_paper_fill.py \
   --size 50
 ```
 
+Strategy performance summaries can be produced from local metadata:
+
+```bash
+PYTHONPATH=packages:. python scripts/performance_report.py --market-id sample-market-1
+```
+
 The collector also writes local metadata JSONL by default:
 
 ```text
@@ -149,6 +155,13 @@ PYTHONPATH=packages python scripts/apply_postgres_migrations.py
 PYTHONPATH=packages:. python scripts/collect_once.py --limit 5 --metadata-backend postgres
 ```
 
+To verify ClickHouse migrations and fixture inserts locally:
+
+```bash
+docker compose up -d clickhouse
+PYTHONPATH=packages python scripts/verify_clickhouse_roundtrip.py
+```
+
 ## Current Scope
 
 The scaffold includes:
@@ -163,9 +176,11 @@ The scaffold includes:
 - HTML source-event parsing and deterministic source-to-market linking.
 - Review-only source-reaction signals and explicit paper order intents.
 - Data API trade and holder normalizers.
+- ClickHouse migration, insert, and fixture round-trip verification path.
 - Deterministic replay windows from collected artifacts.
 - Replay-window loading from local JSONL metadata.
 - Paper-fill simulation and mark-to-market attribution.
+- Strategy performance summaries from local metadata.
 - Yes/No complement discrepancy scanner.
 - A conservative rule parser that flags uncertainty.
 - SQL migration starters.

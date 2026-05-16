@@ -14,3 +14,4 @@ PYTHONPATH=packages:. python scripts/paper_decision.py --source-fixture tests/fi
 PYTHONPATH=packages:. python scripts/replay_window.py --source-fixture tests/fixtures/sources/regulator_release.html --market-fixture tests/fixtures/polymarket/sample_market.json --book-fixture tests/fixtures/polymarket/sample_book.json --source example-regulator >/dev/null
 PYTHONPATH=packages:. python scripts/scan_discrepancy.py --yes-book-fixture tests/fixtures/polymarket/sample_yes_book.json --no-book-fixture tests/fixtures/polymarket/sample_no_book.json --market-id sample-market-1 --size 10 >/dev/null
 PYTHONPATH=packages:. python scripts/simulate_paper_fill.py --entry-book-fixture tests/fixtures/polymarket/sample_book.json --mark-book-fixture tests/fixtures/polymarket/sample_book.json --market-id sample-market-1 --token-id 123 --side buy --price 0.60 --size 50 >/dev/null
+PYTHONPATH=packages:. python scripts/performance_report.py --metadata-dir tests/fixtures >/dev/null
