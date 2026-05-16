@@ -19,12 +19,27 @@ class GammaClient:
         offset: int = 0,
         active: bool | None = True,
         closed: bool | None = False,
+        tag_id: int | None = None,
+        category: str | None = None,
+        order: str | None = None,
+        ascending: bool | None = None,
+        extra_params: dict[str, Any] | None = None,
     ) -> list[dict[str, Any]]:
         params: dict[str, Any] = {"limit": limit, "offset": offset}
         if active is not None:
             params["active"] = str(active).lower()
         if closed is not None:
             params["closed"] = str(closed).lower()
+        if tag_id is not None:
+            params["tag_id"] = tag_id
+        if category is not None:
+            params["category"] = category
+        if order is not None:
+            params["order"] = order
+        if ascending is not None:
+            params["ascending"] = str(ascending).lower()
+        if extra_params:
+            params.update(extra_params)
 
         response = httpx.get(
             f"{self.base_url}/markets",
@@ -200,4 +215,3 @@ def _parse_datetime(value: str | None) -> datetime | None:
         return datetime.fromisoformat(normalized)
     except ValueError:
         return None
-

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "policy-market-1",
+    "eventId": "policy-event-1",
+    "conditionId": "0xpolicy",
+    "clobTokenIds": "[\"policy-yes\", \"policy-no\"]",
+    "slug": "will-sec-approve-example-etf",
+    "question": "Will the SEC approve the Example ETF by June 30, 2026?",
+    "description": "This market resolves Yes if the SEC publishes an approval order before the deadline.",
+    "rules": "Resolution will be based on official notices at https://www.sec.gov/newsroom/press-releases and related SEC filing pages.",
+    "endDate": "2026-06-30T23:59:59Z",
+    "category": "policy",
+    "active": true,
+    "closed": false,
+    "negRisk": false,
+    "tags": [
+      {"id": 101, "label": "Policy"},
+      {"id": 102, "label": "Regulation"}
+    ]
+  },
+  {
+    "id": "sports-market-1",
+    "eventId": "sports-event-1",
+    "conditionId": "0xsports",
+    "clobTokenIds": "[\"sports-yes\", \"sports-no\"]",
+    "slug": "will-example-team-win-nba-finals",
+    "question": "Will Example Team win the NBA finals?",
+    "description": "Sports outcome market.",
+    "rules": "Resolution is based on the final NBA result.",
+    "endDate": "2026-06-30T23:59:59Z",
+    "category": "sports",
+    "active": true,
+    "closed": false,
+    "negRisk": false
+  }
+]

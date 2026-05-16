@@ -85,6 +85,22 @@ PYTHONPATH=packages:. python scripts/collect_trades.py --fixture tests/fixtures/
 PYTHONPATH=packages:. python scripts/collect_holders.py --fixture tests/fixtures/polymarket/sample_holders.json
 ```
 
+Hydra's first focused domain is policy/regulatory/business markets. The domain config stores the watchlist of official sources and the market-selection rules:
+
+```bash
+PYTHONPATH=packages:. python scripts/list_domain_sources.py --domain policy_regulatory_business
+PYTHONPATH=packages:. python scripts/collect_domain_markets.py --domain policy_regulatory_business --limit 50
+```
+
+For offline development, the domain market collector can run against a mixed fixture and only emits matching candidates:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_domain_markets.py \
+  --domain policy_regulatory_business \
+  --fixture tests/fixtures/polymarket/domain_markets.json \
+  --metadata-backend none
+```
+
 A deterministic replay window can be built from fixture artifacts:
 
 ```bash
@@ -145,6 +161,7 @@ The collector also writes local metadata JSONL by default:
 .hydra-data/metadata/fill_attributions.jsonl
 .hydra-data/metadata/trades.jsonl
 .hydra-data/metadata/holders.jsonl
+.hydra-data/metadata/domain_market_candidates.jsonl
 ```
 
 To write metadata to Postgres instead, start the local stack, apply migrations, and pass `--metadata-backend postgres`:
@@ -176,6 +193,7 @@ The scaffold includes:
 - HTML source-event parsing and deterministic source-to-market linking.
 - Review-only source-reaction signals and explicit paper order intents.
 - Data API trade and holder normalizers.
+- Policy/regulatory/business domain config, source watchlist, and market candidate filter.
 - ClickHouse migration, insert, and fixture round-trip verification path.
 - Deterministic replay windows from collected artifacts.
 - Replay-window loading from local JSONL metadata.

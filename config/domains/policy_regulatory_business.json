@@ -1,0 +1,126 @@
+{
+  "domain_id": "policy_regulatory_business",
+  "label": "Policy / Regulatory / Business Events",
+  "description": "Source-driven markets where official policy, regulatory, court, filing, or company disclosures are likely to resolve the outcome.",
+  "gamma_tag_ids": [],
+  "market_keywords": [
+    "10-k",
+    "10-q",
+    "8-k",
+    "acquisition",
+    "agency",
+    "antitrust",
+    "approval",
+    "bankruptcy",
+    "ban",
+    "bill",
+    "cftc",
+    "congress",
+    "court",
+    "doj",
+    "earnings",
+    "fda",
+    "fed",
+    "federal reserve",
+    "filing",
+    "ftc",
+    "guidance",
+    "house",
+    "interest rate",
+    "ipo",
+    "judge",
+    "law",
+    "lawsuit",
+    "merger",
+    "regulator",
+    "regulatory",
+    "sanction",
+    "sec",
+    "senate",
+    "settlement",
+    "supreme court",
+    "tariff"
+  ],
+  "exclude_keywords": [
+    "5m",
+    "15m",
+    "bitcoin",
+    "ethereum",
+    "mlb",
+    "nba",
+    "nfl",
+    "nhl",
+    "soccer",
+    "solana",
+    "ufc"
+  ],
+  "source_domains": [
+    "cftc.gov",
+    "congress.gov",
+    "fda.gov",
+    "federalregister.gov",
+    "federalreserve.gov",
+    "ftc.gov",
+    "justice.gov",
+    "sec.gov",
+    "supreme.justia.com"
+  ],
+  "watch_sources": [
+    {
+      "name": "SEC Press Releases",
+      "url": "https://www.sec.gov/newsroom/press-releases",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["sec", "filing", "settlement", "enforcement", "approval"]
+    },
+    {
+      "name": "Federal Reserve Press Releases",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases.htm",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["federal reserve", "fed", "interest rate", "fomc"]
+    },
+    {
+      "name": "FDA Press Announcements",
+      "url": "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["fda", "approval", "drug", "device"]
+    },
+    {
+      "name": "FTC Press Releases",
+      "url": "https://www.ftc.gov/news-events/news/press-releases",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["ftc", "antitrust", "merger", "settlement"]
+    },
+    {
+      "name": "DOJ News",
+      "url": "https://www.justice.gov/news",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["doj", "justice", "antitrust", "lawsuit"]
+    },
+    {
+      "name": "CFTC Press Releases",
+      "url": "https://www.cftc.gov/PressRoom/PressReleases/index.htm",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["cftc", "enforcement", "commodity", "derivatives"]
+    },
+    {
+      "name": "Congress",
+      "url": "https://www.congress.gov/",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["congress", "bill", "senate", "house"]
+    },
+    {
+      "name": "Federal Register Current Documents",
+      "url": "https://www.federalregister.gov/documents/current",
+      "source_type": "html",
+      "tier": "authoritative",
+      "keywords": ["federal register", "rule", "agency", "regulation"]
+    }
+  ]
+}

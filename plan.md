@@ -25,6 +25,7 @@ Implemented:
 - Gamma market metadata collector and normalizer.
 - CLOB book fixture/live collector path and executable market-state calculator.
 - Data API trade and holder fixture/live collector paths.
+- Policy/regulatory/business domain config, official-source watchlist, and market candidate filter.
 - Conservative rule parser with manual-review flags.
 - HTML authoritative-source parser.
 - Deterministic source-to-market linker.
@@ -45,6 +46,7 @@ Not implemented yet:
 - Durable replay-window queries backed by ClickHouse.
 - Strategy performance attribution with latency/spread/fee breakdowns beyond current strategy-level PnL summaries.
 - Grouped-event and negative-risk discrepancy scanners beyond simple Yes/No complements.
+- Tag-specific live domain discovery once real active Polymarket tags are inspected and pinned.
 - Any live execution adapter.
 
 ## Recommended Stack
@@ -294,9 +296,9 @@ Build collectors for:
 - Data API holders.
 - Selected authoritative source feeds for one initial domain.
 
-Initial domain recommendation:
+Initial domain:
 
-- Start with one slower, source-driven domain such as policy, regulation, elections, earnings, or weather.
+- Start with policy/regulatory/business markets because they are slower, source-driven, and usually resolve from official documents.
 - Do not start with five-minute crypto or broad sports.
 
 Storage behavior:

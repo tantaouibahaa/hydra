@@ -10,6 +10,8 @@ Hydra data should move through typed contracts:
 - `MarketSourceLink` records deterministic source-to-market link evidence.
 - `MarketTrade` records public Data API trades.
 - `HolderPosition` records top-holder snapshots from the Data API.
+- `DomainConfig` records the first-domain source watchlist and market selection rules.
+- `DomainMarketCandidate` records why a market matched a Hydra domain.
 - `ParsedRule` records machine-readable market rules and parser confidence.
 - `MarketSignal` records evidence-backed strategy output.
 - `OrderIntent` records paper or future live order intent.

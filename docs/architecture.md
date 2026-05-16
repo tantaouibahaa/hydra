@@ -10,6 +10,12 @@ raw collectors -> raw object storage -> event envelopes -> normalization -> cont
 
 Live execution is deliberately outside the first scaffold.
 
+The first domain slice is deliberately narrow:
+
+```text
+policy/regulatory/business config -> Gamma market sample -> domain matcher -> candidate markets -> source/link/replay jobs
+```
+
 The current paper-only decision path is:
 
 ```text

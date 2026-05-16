@@ -4,6 +4,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from hydra_schemas.books import ExecutableMarketState, OrderBookSnapshot
+from hydra_schemas.domains import DomainMarketCandidate
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.links import MarketSourceLink
 from hydra_schemas.markets import CanonicalMarket
@@ -54,6 +55,9 @@ class LocalMetadataStore:
     def save_holder_position(self, holder: HolderPosition) -> None:
         self._append_model("holders.jsonl", holder)
 
+    def save_domain_market_candidate(self, candidate: DomainMarketCandidate) -> None:
+        self._append_model("domain_market_candidates.jsonl", candidate)
+
     def _append_model(self, filename: str, model: BaseModel) -> None:
         target = self.root_dir / filename
         with target.open("a", encoding="utf-8") as handle:
@@ -100,4 +104,10 @@ class LocalMetadataStore:
         return [
             FillAttribution.model_validate(row)
             for row in self.read_jsonl("fill_attributions.jsonl")
+        ]
+
+    def list_domain_market_candidates(self) -> list[DomainMarketCandidate]:
+        return [
+            DomainMarketCandidate.model_validate(row)
+            for row in self.read_jsonl("domain_market_candidates.jsonl")
         ]
