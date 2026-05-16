@@ -1,0 +1,18 @@
+{
+  "id": "sample-market-1",
+  "eventId": "sample-event-1",
+  "conditionId": "0xcondition",
+  "clobTokenIds": "[\"123\", \"456\"]",
+  "slug": "will-example-regulator-approve-product",
+  "question": "Will the example regulator approve the product by June 30, 2026?",
+  "description": "This market will resolve Yes if the Example Regulator publishes an approval notice by June 30, 2026.",
+  "rules": "Resolution will be based on the official Example Regulator page at https://example.gov/approvals. Notices after the deadline will not count.",
+  "endDate": "2026-06-30T23:59:59Z",
+  "category": "policy",
+  "active": true,
+  "closed": false,
+  "negRisk": false,
+  "tickSize": "0.01",
+  "feeRateBps": 0
+}
+

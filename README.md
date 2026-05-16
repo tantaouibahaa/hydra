@@ -1,0 +1,116 @@
+# Hydra
+
+Hydra is an engineering-first Polymarket intelligence project. The first goal is to collect trustworthy market and source data, normalize contract rules, and replay decisions before any live trading exists.
+
+Read these first:
+
+- `deep-research-report.md` for the research thesis.
+- `agents.md` for repo-level agent guidance.
+- `plan.md` for the build sequence.
+
+## Local Setup
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+docker compose up -d
+```
+
+## Validate
+
+```bash
+python -m compileall packages apps services scripts
+pytest
+docker compose config
+```
+
+## Run The API
+
+```bash
+PYTHONPATH=packages:apps/api uvicorn hydra_api.main:app --reload
+```
+
+Health check:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+## Collect A Small Market Sample
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_once.py --limit 5
+```
+
+By default the collector writes raw Gamma market payloads to `.hydra-data/raw/hydra-raw/...` before printing normalized market records.
+
+For offline development, use a fixture:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_once.py --fixture tests/fixtures/polymarket/sample_market.json
+```
+
+Executable book state can also be computed from a fixture:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_book.py --fixture tests/fixtures/polymarket/sample_book.json --requested-size 50
+```
+
+Authoritative source events can be parsed from HTML fixtures:
+
+```bash
+PYTHONPATH=packages:. python scripts/collect_source.py --source example-regulator --fixture tests/fixtures/sources/regulator_release.html
+PYTHONPATH=packages:. python scripts/link_source_market.py --source-fixture tests/fixtures/sources/regulator_release.html --market-fixture tests/fixtures/polymarket/sample_market.json --source example-regulator
+```
+
+A paper-only decision artifact requires explicit side, price, and size:
+
+```bash
+PYTHONPATH=packages:. python scripts/paper_decision.py \
+  --source-fixture tests/fixtures/sources/regulator_release.html \
+  --market-fixture tests/fixtures/polymarket/sample_market.json \
+  --book-fixture tests/fixtures/polymarket/sample_book.json \
+  --source example-regulator \
+  --side buy \
+  --price 0.58 \
+  --size 10
+```
+
+The collector also writes local metadata JSONL by default:
+
+```text
+.hydra-data/metadata/raw_events.jsonl
+.hydra-data/metadata/canonical_markets.jsonl
+.hydra-data/metadata/book_snapshots.jsonl
+.hydra-data/metadata/executable_market_states.jsonl
+.hydra-data/metadata/source_events.jsonl
+```
+
+To write metadata to Postgres instead, start the local stack, apply migrations, and pass `--metadata-backend postgres`:
+
+```bash
+docker compose up -d postgres
+PYTHONPATH=packages python scripts/apply_postgres_migrations.py
+PYTHONPATH=packages:. python scripts/collect_once.py --limit 5 --metadata-backend postgres
+```
+
+## Current Scope
+
+The scaffold includes:
+
+- Local Docker services for Postgres, ClickHouse, Redis, and MinIO.
+- Pydantic schemas for raw events, markets, rules, signals, and order intents.
+- Local raw-payload persistence.
+- A bounded Gamma market metadata collector.
+- Local JSONL metadata persistence and a Postgres adapter path.
+- A deterministic first-pass market normalizer.
+- Executable CLOB book-state calculation.
+- HTML source-event parsing and deterministic source-to-market linking.
+- Review-only source-reaction signals and explicit paper order intents.
+- A conservative rule parser that flags uncertainty.
+- SQL migration starters.
+- Unit tests for storage, market normalization, and rule parsing.
+
+Live trading is intentionally not implemented.

@@ -1,0 +1,2 @@
+"""Paper simulation placeholder."""
+

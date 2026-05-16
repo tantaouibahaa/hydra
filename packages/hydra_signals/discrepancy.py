@@ -1,0 +1,2 @@
+"""Structural discrepancy scanner placeholder."""
+
