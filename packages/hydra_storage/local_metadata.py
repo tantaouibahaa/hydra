@@ -7,8 +7,10 @@ from hydra_schemas.books import ExecutableMarketState, OrderBookSnapshot
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.links import MarketSourceLink
 from hydra_schemas.markets import CanonicalMarket
+from hydra_schemas.signals import MarketSignal
 from hydra_schemas.trades import HolderPosition, MarketTrade
 from hydra_schemas.sources import SourceEvent
+from hydra_schemas.execution import OrderIntent
 
 
 class LocalMetadataStore:
@@ -34,6 +36,12 @@ class LocalMetadataStore:
     def save_market_source_link(self, link: MarketSourceLink) -> None:
         self._append_model("market_source_links.jsonl", link)
 
+    def save_signal(self, signal: MarketSignal) -> None:
+        self._append_model("signals.jsonl", signal)
+
+    def save_order_intent(self, intent: OrderIntent) -> None:
+        self._append_model("order_intents.jsonl", intent)
+
     def save_trade(self, trade: MarketTrade) -> None:
         self._append_model("trades.jsonl", trade)
 
@@ -51,3 +59,30 @@ class LocalMetadataStore:
         if not target.exists():
             return []
         return [json.loads(line) for line in target.read_text().splitlines() if line.strip()]
+
+    def list_canonical_markets(self) -> list[CanonicalMarket]:
+        return [
+            CanonicalMarket.model_validate(row)
+            for row in self.read_jsonl("canonical_markets.jsonl")
+        ]
+
+    def list_source_events(self) -> list[SourceEvent]:
+        return [SourceEvent.model_validate(row) for row in self.read_jsonl("source_events.jsonl")]
+
+    def list_executable_market_states(self) -> list[ExecutableMarketState]:
+        return [
+            ExecutableMarketState.model_validate(row)
+            for row in self.read_jsonl("executable_market_states.jsonl")
+        ]
+
+    def list_market_source_links(self) -> list[MarketSourceLink]:
+        return [
+            MarketSourceLink.model_validate(row)
+            for row in self.read_jsonl("market_source_links.jsonl")
+        ]
+
+    def list_signals(self) -> list[MarketSignal]:
+        return [MarketSignal.model_validate(row) for row in self.read_jsonl("signals.jsonl")]
+
+    def list_order_intents(self) -> list[OrderIntent]:
+        return [OrderIntent.model_validate(row) for row in self.read_jsonl("order_intents.jsonl")]

@@ -14,3 +14,5 @@ Hydra data should move through typed contracts:
 - `MarketSignal` records evidence-backed strategy output.
 - `OrderIntent` records paper or future live order intent.
 - `ReplayWindow` records a replayable bundle of market, source, market-state, signal, and paper-intent artifacts.
+
+Local JSONL metadata can currently reload `ReplayWindow` objects by market id through `build_replay_window_from_local_metadata`.

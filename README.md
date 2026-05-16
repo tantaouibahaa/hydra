@@ -95,6 +95,12 @@ PYTHONPATH=packages:. python scripts/replay_window.py \
   --source example-regulator
 ```
 
+Replay can also be loaded from persisted local metadata:
+
+```bash
+PYTHONPATH=packages:. python scripts/replay_from_metadata.py --market-id sample-market-1
+```
+
 The first structural scanner checks Yes/No complement pricing:
 
 ```bash
@@ -113,6 +119,9 @@ The collector also writes local metadata JSONL by default:
 .hydra-data/metadata/book_snapshots.jsonl
 .hydra-data/metadata/executable_market_states.jsonl
 .hydra-data/metadata/source_events.jsonl
+.hydra-data/metadata/market_source_links.jsonl
+.hydra-data/metadata/signals.jsonl
+.hydra-data/metadata/order_intents.jsonl
 .hydra-data/metadata/trades.jsonl
 .hydra-data/metadata/holders.jsonl
 ```
@@ -140,6 +149,7 @@ The scaffold includes:
 - Review-only source-reaction signals and explicit paper order intents.
 - Data API trade and holder normalizers.
 - Deterministic replay windows from collected artifacts.
+- Replay-window loading from local JSONL metadata.
 - Yes/No complement discrepancy scanner.
 - A conservative rule parser that flags uncertainty.
 - SQL migration starters.

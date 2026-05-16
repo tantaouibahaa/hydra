@@ -31,6 +31,7 @@ Implemented:
 - Review-only source-reaction signal builder.
 - Explicit paper order intent helper and paper adapter.
 - Deterministic replay-window builder from source, market-state, signal, and paper-intent artifacts.
+- Replay-window loading from local JSONL metadata by market id.
 - Yes/No complement discrepancy scanner.
 - Fixture-backed tests and `scripts/dev_bootstrap.sh` validation.
 
@@ -38,7 +39,7 @@ Not implemented yet:
 
 - Verified ClickHouse writes against a running local ClickHouse container.
 - CLOB WebSocket ingestion.
-- Durable replay-window queries backed by local metadata or ClickHouse.
+- Durable replay-window queries backed by ClickHouse.
 - Strategy performance attribution.
 - Grouped-event and negative-risk discrepancy scanners beyond simple Yes/No complements.
 - Any live execution adapter.
