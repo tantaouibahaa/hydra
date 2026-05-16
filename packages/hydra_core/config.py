@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     request_timeout_seconds: float = Field(default=15.0, gt=0)
 
     postgres_dsn: str = "postgresql://hydra:hydra@localhost:5432/hydra"
-    clickhouse_url: str = "http://localhost:8123"
+    clickhouse_url: str = "http://hydra:hydra@localhost:8123"
     redis_url: str = "redis://localhost:6379/0"
 
     object_store_backend: str = "local"

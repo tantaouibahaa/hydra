@@ -34,13 +34,13 @@ Implemented:
 - Replay-window loading from local JSONL metadata by market id.
 - Paper-fill simulation and mark-to-market attribution.
 - ClickHouse migration, insert, and fixture round-trip verification script.
+- ClickHouse writes verified against a running local ClickHouse container.
 - Strategy performance summaries from local metadata.
 - Yes/No complement discrepancy scanner.
 - Fixture-backed tests and `scripts/dev_bootstrap.sh` validation.
 
 Not implemented yet:
 
-- Verified ClickHouse writes against a running local ClickHouse container. The verification script exists, but the Docker daemon was unavailable in this session.
 - CLOB WebSocket ingestion.
 - Durable replay-window queries backed by ClickHouse.
 - Strategy performance attribution with latency/spread/fee breakdowns beyond current strategy-level PnL summaries.
