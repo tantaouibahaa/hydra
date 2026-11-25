@@ -1,34 +1,41 @@
 # Runbooks
 
-## Local Validation
+## Local stack
 
 ```bash
-python -m compileall packages apps services scripts
-pytest
-docker compose config
+docker compose up -d          # project "hydra": Postgres (512 MB cap) + ClickHouse (1.5 GB cap)
+.venv/bin/hydra migrate       # tracked migrations; safe to re-run
+docker compose down           # stop (volumes keep data)
 ```
 
-## Apply Local Postgres Migrations
+If host port 5432 is taken, set `HYDRA_POSTGRES_PORT` and `HYDRA_POSTGRES_DSN` in `.env`.
+ClickHouse server memory is capped by `docker/clickhouse/memory.xml`.
+
+## Live paper run
 
 ```bash
-docker compose up -d postgres
-PYTHONPATH=packages python scripts/apply_postgres_migrations.py
+.venv/bin/hydra run --domain policy_regulatory_business --duration 30m \
+  --max-stream-tokens 200 --metadata-backend postgres
 ```
 
-## Apply Local ClickHouse Migrations
+The run summary (per-cycle stats, stream stats, row counts) is written to
+`.hydra-data/runs/<run_id>.json`. `hydra stats` prints current row counts.
+
+## Report and sample data
 
 ```bash
-docker compose up -d clickhouse
-PYTHONPATH=packages python scripts/apply_clickhouse_migrations.py
+HYDRA_METADATA_BACKEND=postgres .venv/bin/hydra report --out reports/live.html
+HYDRA_METADATA_BACKEND=postgres .venv/bin/hydra export-sample   # refresh sample_data/
+.venv/bin/hydra report --source sample --out reports/sample.html
 ```
 
-## Verify Local ClickHouse Writes
+## Refreshing pinned tags
 
 ```bash
-docker compose up -d clickhouse
-PYTHONPATH=packages python scripts/verify_clickhouse_roundtrip.py
+.venv/bin/hydra discover-tags --domain policy_regulatory_business --write
 ```
 
-## Live Trading
+## Live trading
 
-No live trading runbook exists yet. Live execution is disabled by design.
+There is no live trading runbook because there is no live execution path. Hydra only
+simulates paper intents against recorded public order books.
