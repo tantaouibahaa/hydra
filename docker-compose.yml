@@ -1,3 +1,5 @@
+name: hydra
+
 services:
   postgres:
     image: postgres:16
@@ -10,6 +12,7 @@ services:
       - "${HYDRA_POSTGRES_PORT:-5432}:5432"
     volumes:
       - hydra_postgres:/var/lib/postgresql/data
+    mem_limit: 512m
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U hydra -d hydra"]
       interval: 10s
@@ -26,13 +29,14 @@ services:
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
     ports:
       - "8123:8123"
-      - "9000:9000"
     ulimits:
       nofile:
         soft: 262144
         hard: 262144
+    mem_limit: 1536m
     volumes:
       - hydra_clickhouse:/var/lib/clickhouse
+      - ./docker/clickhouse/memory.xml:/etc/clickhouse-server/config.d/memory.xml:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
       interval: 10s

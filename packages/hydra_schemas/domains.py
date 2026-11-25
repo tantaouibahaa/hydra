@@ -11,6 +11,9 @@ class WatchSource(BaseModel):
     tier: str = "authoritative"
     notes: str | None = None
     keywords: list[str] = Field(default_factory=list)
+    # For html index pages: regex an item link's absolute URL must match to count as an item.
+    item_url_pattern: str | None = None
+    max_items: int = 50
 
 
 class DomainConfig(BaseModel):

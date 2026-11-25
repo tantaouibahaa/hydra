@@ -63,7 +63,8 @@
     "ftc.gov",
     "justice.gov",
     "sec.gov",
-    "supreme.justia.com"
+    "supreme.justia.com",
+    "whitehouse.gov"
   ],
   "watch_sources": [
     {
@@ -72,63 +73,118 @@
       "url": "https://www.sec.gov/newsroom/press-releases",
       "source_type": "html",
       "tier": "authoritative",
-      "keywords": ["sec", "filing", "settlement", "enforcement", "approval"]
+      "keywords": [
+        "sec",
+        "filing",
+        "settlement",
+        "enforcement",
+        "approval"
+      ],
+      "item_url_pattern": "/newsroom/press-releases/\\d{4}-\\d+"
     },
     {
       "source_id": "federal_reserve_press_releases",
       "name": "Federal Reserve Press Releases",
-      "url": "https://www.federalreserve.gov/newsevents/pressreleases.htm",
-      "source_type": "html",
+      "url": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["federal reserve", "fed", "interest rate", "fomc"]
+      "keywords": [
+        "federal reserve",
+        "fed",
+        "interest rate",
+        "fomc"
+      ]
     },
     {
       "source_id": "fda_press_announcements",
       "name": "FDA Press Announcements",
-      "url": "https://www.fda.gov/news-events/fda-newsroom/press-announcements",
-      "source_type": "html",
+      "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["fda", "approval", "drug", "device"]
+      "keywords": [
+        "fda",
+        "approval",
+        "drug",
+        "device"
+      ]
     },
     {
       "source_id": "ftc_press_releases",
       "name": "FTC Press Releases",
-      "url": "https://www.ftc.gov/news-events/news/press-releases",
-      "source_type": "html",
+      "url": "https://www.ftc.gov/feeds/press-release.xml",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["ftc", "antitrust", "merger", "settlement"]
+      "keywords": [
+        "ftc",
+        "antitrust",
+        "merger",
+        "settlement"
+      ]
     },
     {
       "source_id": "doj_news",
       "name": "DOJ News",
-      "url": "https://www.justice.gov/news",
-      "source_type": "html",
+      "url": "https://www.justice.gov/news/rss?m=1",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["doj", "justice", "antitrust", "lawsuit"]
+      "keywords": [
+        "doj",
+        "justice",
+        "antitrust",
+        "lawsuit"
+      ]
     },
     {
       "source_id": "cftc_press_releases",
       "name": "CFTC Press Releases",
-      "url": "https://www.cftc.gov/PressRoom/PressReleases/index.htm",
-      "source_type": "html",
+      "url": "https://www.cftc.gov/RSS/RSSGP/rssgp.xml",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["cftc", "enforcement", "commodity", "derivatives"]
+      "keywords": [
+        "cftc",
+        "enforcement",
+        "commodity",
+        "derivatives"
+      ]
     },
     {
       "source_id": "congress",
-      "name": "Congress",
-      "url": "https://www.congress.gov/",
-      "source_type": "html",
+      "name": "Congress: Bills Presented to the President",
+      "url": "https://www.congress.gov/rss/presented-to-president.xml",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["congress", "bill", "senate", "house"]
+      "keywords": [
+        "congress",
+        "bill",
+        "senate",
+        "house"
+      ]
     },
     {
       "source_id": "federal_register_current_documents",
       "name": "Federal Register Current Documents",
-      "url": "https://www.federalregister.gov/documents/current",
-      "source_type": "html",
+      "url": "https://www.federalregister.gov/api/v1/documents.rss",
+      "source_type": "rss",
       "tier": "authoritative",
-      "keywords": ["federal register", "rule", "agency", "regulation"]
+      "keywords": [
+        "federal register",
+        "rule",
+        "agency",
+        "regulation"
+      ]
+    },
+    {
+      "source_id": "white_house_presidential_actions",
+      "name": "White House Presidential Actions",
+      "url": "https://www.whitehouse.gov/presidential-actions/feed/",
+      "source_type": "rss",
+      "tier": "authoritative",
+      "keywords": [
+        "executive order",
+        "tariff",
+        "proclamation",
+        "president"
+      ]
     }
   ]
 }
