@@ -38,9 +38,10 @@ def apply_clickhouse_migrations(
     store: ClickHouseStore,
     directory: Path = MIGRATIONS_DIR / "clickhouse",
 ) -> list[str]:
-    store.execute("CREATE DATABASE IF NOT EXISTS hydra")
+    store.execute(store.qualify("CREATE DATABASE IF NOT EXISTS hydra"))
     store.execute(
-        """
+        store.qualify(
+            """
         CREATE TABLE IF NOT EXISTS hydra.schema_migrations (
           filename String,
           applied_at DateTime64(3, 'UTC') DEFAULT now64(3)
@@ -48,6 +49,7 @@ def apply_clickhouse_migrations(
         ENGINE = MergeTree
         ORDER BY filename
         """
+        )
     )
     applied = {
         row["filename"]
@@ -57,7 +59,7 @@ def apply_clickhouse_migrations(
     for migration in sorted(directory.glob("*.sql")):
         if migration.name in applied:
             continue
-        for statement in split_statements(migration.read_text()):
+        for statement in split_statements(store.qualify(migration.read_text())):
             store.execute(statement)
         store.execute_with_params(
             "INSERT INTO hydra.schema_migrations (filename) VALUES ({filename:String})",

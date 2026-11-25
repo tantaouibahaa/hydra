@@ -27,15 +27,14 @@ def test_insert_executable_market_states_formats_json_each_row(monkeypatch) -> N
     calls = []
 
     class Response:
-        def raise_for_status(self) -> None:
-            return None
+        is_error = False
 
     def fake_post(url, **kwargs):
         calls.append({"url": url, **kwargs})
         return Response()
 
-    monkeypatch.setattr("hydra_storage.clickhouse.httpx.post", fake_post)
     store = ClickHouseStore(ClickHouseConfig("http://hydra:hydra@localhost:8123"))
+    monkeypatch.setattr(store._client, "post", fake_post)
     state = ExecutableMarketState(
         market_id="sample-market-1",
         token_id="123",

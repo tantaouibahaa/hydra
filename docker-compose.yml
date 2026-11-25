@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: hydra
       POSTGRES_DB: hydra
     ports:
-      - "5432:5432"
+      - "${HYDRA_POSTGRES_PORT:-5432}:5432"
     volumes:
       - hydra_postgres:/var/lib/postgresql/data
     healthcheck:
@@ -27,30 +27,18 @@ services:
     ports:
       - "8123:8123"
       - "9000:9000"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
     volumes:
       - hydra_clickhouse:/var/lib/clickhouse
-
-  redis:
-    image: redis:7
-    container_name: hydra-redis
-    ports:
-      - "6379:6379"
-
-  minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
-    container_name: hydra-minio
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: hydra
-      MINIO_ROOT_PASSWORD: hydra-local-secret
-    ports:
-      - "9001:9001"
-      - "9002:9000"
-    volumes:
-      - hydra_minio:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 volumes:
   hydra_postgres:
   hydra_clickhouse:
-  hydra_minio:
-

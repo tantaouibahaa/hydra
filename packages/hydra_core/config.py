@@ -26,7 +26,6 @@ class Settings(BaseSettings):
 
     postgres_dsn: str = "postgresql://hydra:hydra@localhost:5432/hydra"
     clickhouse_url: str = "http://hydra:hydra@localhost:8123"
-    redis_url: str = "redis://localhost:6379/0"
 
     metadata_backend: str = "local"
     object_store_backend: str = "local"
