@@ -27,6 +27,7 @@ dev = [
 ]
 
 [project.scripts]
+hydra = "services.cli:main"
 hydra-collect-markets = "services.collectors.market_metadata:main"
 
 [tool.setuptools.packages.find]

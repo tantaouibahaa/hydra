@@ -2,7 +2,19 @@
   "domain_id": "policy_regulatory_business",
   "label": "Policy / Regulatory / Business Events",
   "description": "Source-driven markets where official policy, regulatory, court, filing, or company disclosures are likely to resolve the outcome.",
-  "gamma_tag_ids": [],
+  "gamma_tag_ids": [
+    159,
+    245,
+    100196,
+    100478,
+    101758,
+    101761,
+    101800,
+    102000,
+    103176,
+    104088,
+    105614
+  ],
   "market_keywords": [
     "10-k",
     "10-q",
