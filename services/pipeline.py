@@ -562,7 +562,7 @@ class Pipeline:
     def run(self) -> dict[str, Any]:
         started = time.monotonic()
         started_at = datetime.now(UTC)
-        first = self.run_cycle(0, refresh=True, final=self.config.duration_seconds <= 0)
+        self.run_cycle(0, refresh=True, final=self.config.duration_seconds <= 0)
         if self.config.duration_seconds > 0:
             self.start_stream()
             cycle = 1
@@ -579,7 +579,6 @@ class Pipeline:
             finally:
                 self.stop_stream()
             self.run_cycle(cycle, refresh=False, final=True)
-        del first
         return self.write_summary(started_at)
 
     def write_summary(self, started_at: datetime) -> dict[str, Any]:

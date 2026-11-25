@@ -133,7 +133,9 @@
 <section>
   <h2>PnL attribution</h2>
   <p class="sub">Primary scenario (1 s latency) summed over all paper intents, marked at the
-    horizon by exiting through the book.</p>
+    horizon by exiting through the book. Basket legs are marked one by one at liquidation value;
+    a basket's locked edge is only realised at resolution (see settlement PnL), so this view
+    charges baskets a second spread.</p>
   {% if charts.waterfall %}{{ charts.waterfall | safe }}{% endif %}
   {% if dataset.performance %}
   <table>

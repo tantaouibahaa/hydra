@@ -1,227 +1,151 @@
 # Hydra
 
-Hydra is an engineering-first Polymarket intelligence project. The first goal is to collect trustworthy market and source data, normalize contract rules, and replay decisions before any live trading exists.
+[![CI](https://github.com/tantaouibahaa/hydra/actions/workflows/ci.yml/badge.svg)](https://github.com/tantaouibahaa/hydra/actions/workflows/ci.yml)
 
-Read these first:
+Hydra is a Polymarket market-intelligence and **paper-trading** research system. It records
+the public CLOB order books in real time, links official-source announcements (SEC, Fed, FTC,
+DOJ, CFTC, FDA, Federal Register, Congress, White House) to the markets they resolve, scans
+multi-outcome (neg-risk) events for baskets that are mispriced *after fees and depth*, and
+replays every paper decision against the book Hydra actually had at the time, including
+what a slower reaction would have cost.
 
-- `deep-research-report.md` for the research thesis.
-- `agents.md` for repo-level agent guidance.
-- `plan.md` for the build sequence.
+> **Paper trading only. Hydra has no live order execution.** There is no wallet, no API key,
+> no order signing, and no code path that submits orders to Polymarket. Every "fill" is a
+> simulation against recorded public order books. Nothing here is investment advice.
 
-## Local Setup
+![Hydra report](docs/report.png)
+
+## What it does
+
+| Area | What Hydra does |
+| --- | --- |
+| **Real-time ingestion** | Subscribes to the public CLOB market WebSocket (`book`, `price_change`, `last_trade_price`, `tick_size_change`, `market_resolved`) with a 10 s `PING` heartbeat, stale-connection detection and exponential-backoff reconnects. Raw messages, full-depth snapshots, deltas, executable states and trades go to ClickHouse in batches. |
+| **As-of replay** | `book_as_of` / an `ASOF JOIN` reconstruct the book Hydra had *received* at any instant (local receipt time, not venue time). |
+| **Latency-aware attribution** | Each paper intent is re-filled at 0 s, 1 s, 5 s, 30 s and 5 min after the decision, walking depth up to its limit (partial and missed fills are first-class), then marked by exiting through the book at a horizon. PnL is decomposed into alpha, latency drift, half-spread, depth slippage, taker fees and exit cost; resolved markets also get settlement PnL. |
+| **Neg-risk scanner** | Uses Gamma `/events` to check Σ YES asks < 1, Σ YES bids > 1 and the NO basket (< n − 1) at size-adjusted prices, sweeps basket size up to the thinnest leg's depth, subtracts the per-leg fee curve (`fee = C·rate·p·(1−p)`), and flags rule risk: augmented (open-ended) outcome sets, catch-all "Other" legs, closed legs, differing end dates, missing books, rules needing review. |
+| **Source → market linking** | Feeds and index pages are split into one event per item, diffed by URL. Links require topical overlap with the market question; a link only becomes actionable when the market's rules name that source's domain as the resolution source. |
+| **Contract intelligence** | Gamma metadata normalized into canonical markets (tokens, outcomes, neg-risk, tick size, fee schedule); a conservative rule parser extracts the primary source and flags ambiguity. |
+| **Outputs** | `hydra report` writes a single static HTML file (Jinja + Plotly); a read-only FastAPI exposes `/markets`, `/discrepancies`, `/replay/{id}`, `/performance`. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Public data
+    G[Gamma API<br/>markets, events, tags]
+    C[CLOB REST<br/>/book, /books]
+    W[CLOB market WebSocket]
+    S[Official feeds<br/>SEC, Fed, FTC, DOJ, ...]
+  end
+
+  subgraph Hydra
+    D[Domain matcher<br/>+ pinned tags]
+    R[Rule parser]
+    ST[Stream processor<br/>local L2 books]
+    SI[Per-item source<br/>extraction + diff]
+    L[Linker]
+    SC[Neg-risk scanner<br/>fees + depth + rule risk]
+    P[Paper policies]
+    X[Latency-aware simulator<br/>+ attribution]
+  end
+
+  subgraph Storage
+    O[(Raw payloads<br/>object store)]
+    PG[(Postgres or JSONL<br/>metadata)]
+    CH[(ClickHouse<br/>snapshots, deltas, trades)]
+  end
+
+  G --> D --> R --> PG
+  W --> ST --> CH
+  C --> CH
+  S --> SI --> L --> P
+  D --> L
+  ST --> SC --> P
+  P --> X
+  CH -- as-of books --> X --> PG
+  G & C & S --> O
+  PG & CH --> REP[hydra report / FastAPI]
+```
+
+The pipeline is one command, `hydra run --domain <id>`, which chains each cycle:
+domain markets → rule parse → books for every candidate token (live stream cache, REST
+fallback) → new source items → links → signals → paper intents → neg-risk scan →
+simulation and attribution once the mark horizon has passed → replay windows that reference
+ClickHouse snapshot ids.
+
+Three paper policies ship, all deliberately simple and labelled as research probes rather
+than claimed edges: `source_reaction` (buy YES at the ask when a fresh official item links
+to a market whose rules name that source), `neg_risk_basket` (paper-execute every leg of a
+basket that stays positive after fees with no blocking flag), and `large_print_follow`
+(follow large taker buys seen on the stream, which makes the latency sweep easy to read).
+
+## Quick start
+
+Requires Python 3.12 ([uv](https://docs.astral.sh/uv/) recommended) and Docker.
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-docker compose up -d
+uv venv -p 3.12 && uv pip install -e ".[dev]"
+cp .env.example .env                      # set HYDRA_HTTP_USER_AGENT to your own contact
+docker compose up -d                      # Postgres + ClickHouse (memory-capped)
+.venv/bin/hydra migrate                   # tracked, apply-once migrations
+
+# Offline: render the report from the committed sample dataset (no services needed)
+.venv/bin/hydra report --source sample --out reports/sample.html
+
+# Live: 30 minutes of the full pipeline with the WebSocket stream
+.venv/bin/hydra run --domain policy_regulatory_business --duration 30m --metadata-backend postgres
+HYDRA_METADATA_BACKEND=postgres .venv/bin/hydra report --out reports/live.html
+.venv/bin/hydra stats
 ```
 
-## Validate
+Other commands:
 
 ```bash
-python -m compileall packages apps services scripts
-pytest
-docker compose config
+hydra discover-tags --domain policy_regulatory_business --write   # pin Gamma tag ids
+hydra stream --duration 10m                                        # stream only
+hydra export-sample                                                # refresh sample_data/
+hydra api                                                          # FastAPI on :8000
 ```
 
-## Run The API
+The older single-purpose scripts under `scripts/` still work against fixtures and now
+persist everything they produce (see `scripts/dev_bootstrap.sh`).
+
+## Storage
+
+* **Raw payloads**: content-addressed JSON under `.hydra-data/raw` (every Gamma, CLOB and
+  source response that fed a decision).
+* **Metadata**: one interface, two backends. JSONL (default, zero-dependency) or Postgres
+  (`--metadata-backend postgres`). Every record type has a stable key; re-running a stage
+  never duplicates rows (event records keep their first version, markets/rules/attributions
+  upsert).
+* **ClickHouse** (`migrations/clickhouse`): `book_snapshots` (full depth, arrays),
+  `book_deltas`, `executable_market_states`, `last_trades`, `tick_size_changes`,
+  `market_resolutions`, `raw_ws_messages` (ZSTD), `stream_events` (connects, reconnects,
+  stale drops).
+
+## Testing
 
 ```bash
-PYTHONPATH=packages:apps/api uvicorn hydra_api.main:app --reload
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/pytest -q            # unit tests + integration tests when Docker services are up
 ```
 
-Health check:
+Integration tests create throwaway databases in the compose Postgres and ClickHouse and are
+skipped when the services are not reachable. CI runs them against service containers and
+fails instead of skipping.
 
-```bash
-curl http://127.0.0.1:8000/health
-```
+## Known limitations
 
-## Collect A Small Market Sample
+* Linking is lexical (topical overlap plus the resolution-source domain), not semantic; it
+  is tuned for precision and will miss paraphrased announcements.
+* The demo policies have no claimed edge. Results from a 30-minute window say more about
+  execution costs than about alpha.
+* Fills assume Hydra's paper size takes liquidity without moving other participants and
+  without queue position. Maker orders are not modelled.
+* The fee model is the published taker curve (`feeSchedule.rate`); rebates and fee tiers are
+  ignored.
+* Sources that block automated clients (or change their HTML) degrade gracefully to "no new
+  items" and are logged.
 
-```bash
-PYTHONPATH=packages:. python scripts/collect_once.py --limit 5
-```
-
-By default the collector writes raw Gamma market payloads to `.hydra-data/raw/hydra-raw/...` before printing normalized market records.
-
-For offline development, use a fixture:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_once.py --fixture tests/fixtures/polymarket/sample_market.json
-```
-
-Executable book state can also be computed from a fixture:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_book.py --fixture tests/fixtures/polymarket/sample_book.json --requested-size 50
-```
-
-Authoritative source events can be parsed from HTML fixtures:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_source.py --source example-regulator --fixture tests/fixtures/sources/regulator_release.html
-PYTHONPATH=packages:. python scripts/link_source_market.py --source-fixture tests/fixtures/sources/regulator_release.html --market-fixture tests/fixtures/polymarket/sample_market.json --source example-regulator
-```
-
-A paper-only decision artifact requires explicit side, price, and size:
-
-```bash
-PYTHONPATH=packages:. python scripts/paper_decision.py \
-  --source-fixture tests/fixtures/sources/regulator_release.html \
-  --market-fixture tests/fixtures/polymarket/sample_market.json \
-  --book-fixture tests/fixtures/polymarket/sample_book.json \
-  --source example-regulator \
-  --side buy \
-  --price 0.58 \
-  --size 10
-```
-
-Data API trades and holders can be normalized from fixtures:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_trades.py --fixture tests/fixtures/polymarket/sample_trade.json
-PYTHONPATH=packages:. python scripts/collect_holders.py --fixture tests/fixtures/polymarket/sample_holders.json
-```
-
-Hydra's first focused domain is policy/regulatory/business markets. The domain config stores the watchlist of official sources and the market-selection rules:
-
-```bash
-PYTHONPATH=packages:. python scripts/list_domain_sources.py --domain policy_regulatory_business
-PYTHONPATH=packages:. python scripts/collect_domain_markets.py --domain policy_regulatory_business --limit 50
-```
-
-For offline development, the domain market collector can run against a mixed fixture and only emits matching candidates:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_domain_markets.py \
-  --domain policy_regulatory_business \
-  --fixture tests/fixtures/polymarket/domain_markets.json \
-  --metadata-backend none
-```
-
-The same domain config can drive source collection. This fetches the configured official source URL unless a fixture is supplied:
-
-```bash
-PYTHONPATH=packages:. python scripts/collect_domain_sources.py \
-  --domain policy_regulatory_business \
-  --source sec_press_releases
-```
-
-To see what Hydra currently has for one domain market in local metadata:
-
-```bash
-PYTHONPATH=packages:. python scripts/link_domain_sources.py \
-  --domain policy_regulatory_business \
-  --market-id policy-market-1
-
-PYTHONPATH=packages:. python scripts/domain_replay_summary.py \
-  --domain policy_regulatory_business \
-  --market-id policy-market-1
-```
-
-A deterministic replay window can be built from fixture artifacts:
-
-```bash
-PYTHONPATH=packages:. python scripts/replay_window.py \
-  --source-fixture tests/fixtures/sources/regulator_release.html \
-  --market-fixture tests/fixtures/polymarket/sample_market.json \
-  --book-fixture tests/fixtures/polymarket/sample_book.json \
-  --source example-regulator
-```
-
-Replay can also be loaded from persisted local metadata:
-
-```bash
-PYTHONPATH=packages:. python scripts/replay_from_metadata.py --market-id sample-market-1
-```
-
-The first structural scanner checks Yes/No complement pricing:
-
-```bash
-PYTHONPATH=packages:. python scripts/scan_discrepancy.py \
-  --yes-book-fixture tests/fixtures/polymarket/sample_yes_book.json \
-  --no-book-fixture tests/fixtures/polymarket/sample_no_book.json \
-  --market-id sample-market-1 \
-  --size 10
-```
-
-Paper intents can be converted into simulated fills and marked to a later book:
-
-```bash
-PYTHONPATH=packages:. python scripts/simulate_paper_fill.py \
-  --entry-book-fixture tests/fixtures/polymarket/sample_book.json \
-  --mark-book-fixture tests/fixtures/polymarket/sample_book.json \
-  --market-id sample-market-1 \
-  --token-id 123 \
-  --side buy \
-  --price 0.60 \
-  --size 50
-```
-
-Strategy performance summaries can be produced from local metadata:
-
-```bash
-PYTHONPATH=packages:. python scripts/performance_report.py --market-id sample-market-1
-```
-
-The collector also writes local metadata JSONL by default:
-
-```text
-.hydra-data/metadata/raw_events.jsonl
-.hydra-data/metadata/canonical_markets.jsonl
-.hydra-data/metadata/book_snapshots.jsonl
-.hydra-data/metadata/executable_market_states.jsonl
-.hydra-data/metadata/source_events.jsonl
-.hydra-data/metadata/market_source_links.jsonl
-.hydra-data/metadata/signals.jsonl
-.hydra-data/metadata/order_intents.jsonl
-.hydra-data/metadata/simulated_fills.jsonl
-.hydra-data/metadata/fill_attributions.jsonl
-.hydra-data/metadata/trades.jsonl
-.hydra-data/metadata/holders.jsonl
-.hydra-data/metadata/domain_market_candidates.jsonl
-```
-
-To write metadata to Postgres instead, start the local stack, apply migrations, and pass `--metadata-backend postgres`:
-
-```bash
-docker compose up -d postgres
-PYTHONPATH=packages python scripts/apply_postgres_migrations.py
-PYTHONPATH=packages:. python scripts/collect_once.py --limit 5 --metadata-backend postgres
-```
-
-To verify ClickHouse migrations and fixture inserts locally:
-
-```bash
-docker compose up -d clickhouse
-PYTHONPATH=packages python scripts/verify_clickhouse_roundtrip.py
-```
-
-## Current Scope
-
-The scaffold includes:
-
-- Local Docker services for Postgres, ClickHouse, Redis, and MinIO.
-- Pydantic schemas for raw events, markets, rules, signals, and order intents.
-- Local raw-payload persistence.
-- A bounded Gamma market metadata collector.
-- Local JSONL metadata persistence and a Postgres adapter path.
-- A deterministic first-pass market normalizer.
-- Executable CLOB book-state calculation.
-- HTML source-event parsing and deterministic source-to-market linking.
-- Review-only source-reaction signals and explicit paper order intents.
-- Data API trade and holder normalizers.
-- Policy/regulatory/business domain config, source watchlist, and market candidate filter.
-- ClickHouse migration, insert, and fixture round-trip verification path.
-- Deterministic replay windows from collected artifacts.
-- Replay-window loading from local JSONL metadata.
-- Paper-fill simulation and mark-to-market attribution.
-- Strategy performance summaries from local metadata.
-- Yes/No complement discrepancy scanner.
-- A conservative rule parser that flags uncertainty.
-- SQL migration starters.
-- Unit tests for storage, market normalization, and rule parsing.
-
-Live trading is intentionally not implemented.
+See [`docs/`](docs) for the architecture notes, data contracts and runbooks, and
+[`deep-research-report.md`](deep-research-report.md) for the original research thesis.
