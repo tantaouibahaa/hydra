@@ -2,8 +2,9 @@ from datetime import datetime
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from hydra_core.time import utc_now
 from pydantic import BaseModel, Field
+
+from hydra_core.time import utc_now
 
 
 class StoredPayload(BaseModel):

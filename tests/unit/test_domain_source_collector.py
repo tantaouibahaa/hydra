@@ -2,7 +2,6 @@ from pathlib import Path
 
 from hydra_core.config import get_settings
 from hydra_storage.local_metadata import LocalMetadataStore
-
 from services.collectors.domain_source_events import collect_domain_source_events
 
 

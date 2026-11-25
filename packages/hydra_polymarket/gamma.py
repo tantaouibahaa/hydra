@@ -2,7 +2,7 @@ import json
 from datetime import datetime
 from typing import Any
 
-import httpx
+from hydra_core.http import http_get
 from hydra_schemas.markets import CanonicalMarket
 
 
@@ -40,7 +40,7 @@ class GammaClient:
         if extra_params:
             params.update(extra_params)
 
-        response = httpx.get(
+        response = http_get(
             f"{self.base_url}/markets",
             params=params,
             timeout=self.timeout_seconds,

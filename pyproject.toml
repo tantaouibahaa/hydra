@@ -46,3 +46,6 @@ extend-exclude = [".hydra-data"]
 select = ["E", "F", "W", "I", "B", "UP"]
 # typer.Option(...) in argument defaults is the documented typer pattern.
 ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["hydra_*", "hydra_api", "services"]

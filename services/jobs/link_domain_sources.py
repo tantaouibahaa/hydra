@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import typer
+
 from hydra_contracts.linker import link_source_event_to_markets
 from hydra_core.config import get_settings
 from hydra_domains.config import load_domain_config

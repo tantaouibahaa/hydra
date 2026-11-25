@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from pydantic import BaseModel
+
 from hydra_schemas.books import ExecutableMarketState, OrderBookSnapshot
 from hydra_schemas.domains import DomainMarketCandidate
 from hydra_schemas.events import RawEventEnvelope
@@ -10,7 +12,6 @@ from hydra_schemas.markets import CanonicalMarket
 from hydra_schemas.signals import MarketSignal
 from hydra_schemas.sources import SourceEvent
 from hydra_schemas.trades import HolderPosition, MarketTrade
-from pydantic import BaseModel
 
 
 class LocalMetadataStore:

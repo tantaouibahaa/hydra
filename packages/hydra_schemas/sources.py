@@ -1,7 +1,8 @@
 from datetime import datetime
 
-from hydra_core.time import utc_now
 from pydantic import BaseModel, Field
+
+from hydra_core.time import utc_now
 
 
 class SourceEvent(BaseModel):

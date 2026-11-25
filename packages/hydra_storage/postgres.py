@@ -3,9 +3,10 @@ from pathlib import Path
 from typing import Any
 
 import psycopg2
+from psycopg2.extras import Json
+
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.markets import CanonicalMarket
-from psycopg2.extras import Json
 
 
 @dataclass(frozen=True)

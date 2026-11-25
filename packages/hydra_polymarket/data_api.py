@@ -1,6 +1,6 @@
 from typing import Any
 
-import httpx
+from hydra_core.http import http_get
 from hydra_schemas.trades import (
     HolderPosition,
     MarketTrade,
@@ -50,7 +50,7 @@ class DataApiClient:
         )
 
     def _get_list(self, path: str, *, params: dict[str, Any]) -> list[dict[str, Any]]:
-        response = httpx.get(f"{self.base_url}{path}", params=params, timeout=self.timeout_seconds)
+        response = http_get(f"{self.base_url}{path}", params=params, timeout=self.timeout_seconds)
         response.raise_for_status()
         payload = response.json()
         if not isinstance(payload, list):

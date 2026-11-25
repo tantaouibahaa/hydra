@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     clob_base_url: str = "https://clob.polymarket.com"
     data_api_base_url: str = "https://data-api.polymarket.com"
     request_timeout_seconds: float = Field(default=15.0, gt=0)
+    # Several official sources (notably sec.gov) reject requests without a descriptive
+    # User-Agent that includes a contact address. Override with your own contact.
+    http_user_agent: str = (
+        "hydra-research/0.1 (+https://github.com/tantaouibahaa/hydra) "
+        "hydra-research@users.noreply.github.com"
+    )
 
     postgres_dsn: str = "postgresql://hydra:hydra@localhost:5432/hydra"
     clickhouse_url: str = "http://hydra:hydra@localhost:8123"

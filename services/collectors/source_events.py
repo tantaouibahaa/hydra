@@ -1,8 +1,9 @@
 from pathlib import Path
 
-import httpx
 import typer
+
 from hydra_core.config import get_settings
+from hydra_core.http import http_get
 from hydra_core.logging import configure_logging
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.sources import SourceEvent
@@ -32,7 +33,7 @@ def collect_html_source_event(
     else:
         if not source_url:
             raise ValueError("source_url is required when no fixture is provided")
-        response = httpx.get(source_url, timeout=settings.request_timeout_seconds)
+        response = http_get(source_url)
         response.raise_for_status()
         html = response.text
         resolved_url = source_url

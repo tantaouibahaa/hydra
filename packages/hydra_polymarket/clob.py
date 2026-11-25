@@ -1,20 +1,23 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
-import httpx
+from hydra_core.http import http_get, http_post_json
 from hydra_risk.liquidity import size_adjusted_fill_price
 from hydra_schemas.books import BookLevel, ExecutableMarketState, OrderBookSnapshot
 
 
 class ClobClient:
     def __init__(
-        self, *, base_url: str = "https://clob.polymarket.com", timeout_seconds: float = 15.0
-    ):
+        self,
+        *,
+        base_url: str = "https://clob.polymarket.com",
+        timeout_seconds: float = 15.0,
+    ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
 
     def get_book(self, *, token_id: str) -> dict[str, Any]:
-        response = httpx.get(
+        response = http_get(
             f"{self.base_url}/book",
             params={"token_id": token_id},
             timeout=self.timeout_seconds,
@@ -24,6 +27,23 @@ class ClobClient:
         if not isinstance(payload, dict):
             raise ValueError("unexpected CLOB book response shape")
         return payload
+
+    def get_books(self, *, token_ids: list[str], batch_size: int = 100) -> list[dict[str, Any]]:
+        """Fetch many books with the batch endpoint (POST /books)."""
+        books: list[dict[str, Any]] = []
+        for start in range(0, len(token_ids), batch_size):
+            chunk = token_ids[start : start + batch_size]
+            response = http_post_json(
+                f"{self.base_url}/books",
+                json_body=[{"token_id": token_id} for token_id in chunk],
+                timeout=self.timeout_seconds,
+            )
+            response.raise_for_status()
+            payload = response.json()
+            if not isinstance(payload, list):
+                raise ValueError("unexpected CLOB /books response shape")
+            books.extend(item for item in payload if isinstance(item, dict))
+        return books
 
 
 def normalize_clob_book(
@@ -132,11 +152,35 @@ def _float_or_none(value: Any) -> float | None:
         return None
 
 
+def parse_timestamp(value: Any) -> datetime | None:
+    """Parse CLOB timestamps: epoch milliseconds (live REST/WS), epoch seconds, or ISO-8601."""
+    if value is None:
+        return None
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return _from_epoch(float(value))
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        return _from_epoch(float(text))
+    except ValueError:
+        pass
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
+def _from_epoch(number: float) -> datetime:
+    # Values above ~1e11 cannot be seconds (year 5138+), so treat them as milliseconds.
+    seconds = number / 1000.0 if abs(number) >= 1e11 else number
+    return datetime.fromtimestamp(seconds, tz=UTC)
+
+
 def _parse_observed_at(payload: dict[str, Any]) -> datetime:
-    value = _first_string(payload, "timestamp", "observed_at", "observedAt")
-    if value:
-        try:
-            return datetime.fromisoformat(value.replace("Z", "+00:00"))
-        except ValueError:
-            pass
-    return datetime.now().astimezone()
+    for key in ("timestamp", "observed_at", "observedAt"):
+        parsed = parse_timestamp(payload.get(key))
+        if parsed is not None:
+            return parsed
+    return datetime.now(UTC)

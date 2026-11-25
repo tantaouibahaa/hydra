@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+
 from hydra_core.config import get_settings
 
 app = FastAPI(title="Hydra API", version="0.1.0")

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
+
 from hydra_schemas.books import ExecutableMarketState
 from hydra_storage.clickhouse import (
     ClickHouseConfig,

@@ -6,7 +6,6 @@ from hydra_domains.matcher import score_market_for_domain
 from hydra_polymarket.gamma import normalize_gamma_market
 from hydra_sources.html import parse_html_source_event
 from hydra_storage.local_metadata import LocalMetadataStore
-
 from services.jobs.link_domain_sources import link_domain_sources_from_local_metadata
 
 

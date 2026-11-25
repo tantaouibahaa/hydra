@@ -1,12 +1,12 @@
 from pathlib import Path
 
 import typer
+
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_domains.config import load_domain_config
 from hydra_domains.sources import select_watch_sources, watch_source_id
 from hydra_schemas.sources import SourceEvent
-
 from services.collectors.source_events import collect_html_source_event
 
 app = typer.Typer(help="Collect configured authoritative sources for one Hydra domain.")

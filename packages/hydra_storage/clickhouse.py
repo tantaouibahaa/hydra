@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+
 from hydra_schemas.books import ExecutableMarketState
 from hydra_schemas.trades import MarketTrade
 
