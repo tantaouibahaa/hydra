@@ -20,6 +20,7 @@ from hydra_schemas.rules import ParsedRule
 from hydra_schemas.signals import MarketSignal
 from hydra_schemas.sources import SourceEvent
 from hydra_schemas.trades import HolderPosition, MarketTrade
+from hydra_signals.baskets import BasketQuote
 from hydra_storage.records import SPECS, spec_for
 
 
@@ -95,6 +96,12 @@ class MetadataStore(ABC):
 
     def save_discrepancy(self, discrepancy: Discrepancy) -> bool:
         return self.save_record("discrepancies", discrepancy)
+
+    def save_basket_quote(self, quote: BasketQuote) -> bool:
+        return self.save_record("basket_quotes", quote)
+
+    def list_basket_quotes(self) -> list[BasketQuote]:
+        return self.list_records("basket_quotes")
 
     def save_replay_window(self, window: ReplayWindow) -> bool:
         return self.save_record("replay_windows", window)

@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Any
 
 from hydra_core.http import http_get
-from hydra_schemas.markets import CanonicalMarket
+from hydra_schemas.markets import CanonicalMarket, MarketEvent
 
 
 class GammaClient:
@@ -52,6 +52,87 @@ class GammaClient:
         if isinstance(payload, dict) and isinstance(payload.get("markets"), list):
             return payload["markets"]
         raise ValueError("unexpected Gamma markets response shape")
+
+    def list_events(
+        self,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+        active: bool | None = True,
+        closed: bool | None = False,
+        tag_id: int | None = None,
+        order: str | None = "volume24hr",
+        ascending: bool | None = False,
+        extra_params: dict[str, Any] | None = None,
+    ) -> list[dict[str, Any]]:
+        params: dict[str, Any] = {"limit": limit, "offset": offset}
+        if active is not None:
+            params["active"] = str(active).lower()
+        if closed is not None:
+            params["closed"] = str(closed).lower()
+        if tag_id is not None:
+            params["tag_id"] = tag_id
+        if order is not None:
+            params["order"] = order
+        if ascending is not None:
+            params["ascending"] = str(ascending).lower()
+        if extra_params:
+            params.update(extra_params)
+        response = http_get(f"{self.base_url}/events", params=params, timeout=self.timeout_seconds)
+        response.raise_for_status()
+        payload = response.json()
+        if isinstance(payload, list):
+            return payload
+        raise ValueError("unexpected Gamma events response shape")
+
+    def iter_events(self, *, pages: int = 1, page_size: int = 50, **filters: Any):
+        for page in range(pages):
+            batch = self.list_events(limit=page_size, offset=page * page_size, **filters)
+            yield from batch
+            if len(batch) < page_size:
+                return
+
+    def list_tags(self, *, limit: int = 300, offset: int = 0) -> list[dict[str, Any]]:
+        response = http_get(
+            f"{self.base_url}/tags",
+            params={"limit": limit, "offset": offset},
+            timeout=self.timeout_seconds,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if isinstance(payload, list):
+            return payload
+        raise ValueError("unexpected Gamma tags response shape")
+
+
+def normalize_gamma_event(payload: dict[str, Any]) -> MarketEvent:
+    event_id = _first_string(payload, "id")
+    if not event_id:
+        raise ValueError("Gamma event payload is missing id")
+    tags = [tag for tag in payload.get("tags") or [] if isinstance(tag, dict)]
+    markets: list[CanonicalMarket] = []
+    for market_payload in payload.get("markets") or []:
+        if not isinstance(market_payload, dict):
+            continue
+        enriched = dict(market_payload)
+        enriched.setdefault("eventId", event_id)
+        try:
+            markets.append(normalize_gamma_market(enriched))
+        except ValueError:
+            continue
+    volume = payload.get("volume24hr")
+    return MarketEvent(
+        event_id=event_id,
+        title=_first_string(payload, "title", "slug") or event_id,
+        slug=_first_string(payload, "slug"),
+        neg_risk=bool(payload.get("negRisk") or payload.get("enableNegRisk")),
+        neg_risk_augmented=bool(payload.get("negRiskAugmented")),
+        end_time=_parse_datetime(_first_string(payload, "endDate")),
+        tags=[str(tag.get("label") or tag.get("slug") or "") for tag in tags],
+        tag_ids=[int(tag["id"]) for tag in tags if str(tag.get("id", "")).isdigit()],
+        volume_24h=float(volume) if isinstance(volume, (int, float)) else None,
+        markets=markets,
+    )
 
 
 def normalize_gamma_market(
@@ -197,6 +278,9 @@ def _extract_fee_config(payload: dict[str, Any]) -> dict[str, Any]:
     keys = (
         "fee",
         "fees",
+        "feesEnabled",
+        "feeSchedule",
+        "feeType",
         "feeRateBps",
         "makerBaseFee",
         "takerBaseFee",

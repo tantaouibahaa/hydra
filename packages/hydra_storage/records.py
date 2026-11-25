@@ -24,6 +24,7 @@ from hydra_schemas.rules import ParsedRule
 from hydra_schemas.signals import MarketSignal
 from hydra_schemas.sources import SourceEvent
 from hydra_schemas.trades import HolderPosition, MarketTrade
+from hydra_signals.baskets import BasketQuote
 
 
 @dataclass(frozen=True)
@@ -154,6 +155,13 @@ SPECS: dict[str, RecordSpec] = {
             Discrepancy,
             key=lambda r: r.discrepancy_id,
             market_id=lambda r: r.market_ids[0] if r.market_ids else None,
+            recorded_at=lambda r: r.observed_at,
+        ),
+        RecordSpec(
+            "basket_quotes",
+            BasketQuote,
+            key=lambda r: r.quote_id,
+            market_id=_none,
             recorded_at=lambda r: r.observed_at,
         ),
         RecordSpec(
