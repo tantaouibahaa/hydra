@@ -21,3 +21,5 @@ class ReplayWindow(BaseModel):
     links: list[MarketSourceLink] = Field(default_factory=list)
     signals: list[MarketSignal] = Field(default_factory=list)
     paper_intents: list[OrderIntent] = Field(default_factory=list)
+    snapshot_ids: list[str] = Field(default_factory=list)
+    anchor_source_event_id: str | None = None

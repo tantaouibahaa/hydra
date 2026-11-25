@@ -11,15 +11,19 @@ class BookLevel(BaseModel):
 
 
 class OrderBookSnapshot(BaseModel):
+    snapshot_id: str | None = None
     market_id: str | None = None
     token_id: str
     observed_at: datetime = Field(default_factory=utc_now)
     bids: list[BookLevel] = Field(default_factory=list)
     asks: list[BookLevel] = Field(default_factory=list)
     raw_event_id: str | None = None
+    book_hash: str | None = None
+    tick_size: float | None = None
 
 
 class ExecutableMarketState(BaseModel):
+    snapshot_id: str | None = None
     market_id: str | None = None
     token_id: str
     observed_at: datetime

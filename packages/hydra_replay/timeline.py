@@ -1,3 +1,4 @@
+import hashlib
 from datetime import datetime
 from uuid import NAMESPACE_URL, uuid5
 
@@ -30,7 +31,13 @@ def build_replay_window(
         *[signal.generated_at for signal in signals],
         *[intent.created_at for intent in paper_intents],
     ]
-    replay_id = str(uuid5(NAMESPACE_URL, f"replay:{market.market_id}:{len(timestamps)}"))
+    replay_id = replay_window_id(
+        market_id=market.market_id,
+        source_events=source_events,
+        market_states=market_states,
+        signals=signals,
+        paper_intents=paper_intents,
+    )
     return ReplayWindow(
         replay_id=replay_id,
         market_id=market.market_id,
@@ -42,7 +49,34 @@ def build_replay_window(
         links=links or [],
         signals=signals,
         paper_intents=paper_intents,
+        snapshot_ids=[state.snapshot_id for state in market_states if state.snapshot_id],
+        anchor_source_event_id=source_events[0].source_event_id if source_events else None,
     )
+
+
+def replay_window_id(
+    *,
+    market_id: str,
+    source_events: list[SourceEvent],
+    market_states: list[ExecutableMarketState],
+    signals: list[MarketSignal],
+    paper_intents: list[OrderIntent],
+) -> str:
+    """Content-addressed id: same artifacts give the same id; any different artifact changes it."""
+    parts = sorted(
+        [
+            *[f"source:{event.source_event_id}" for event in source_events],
+            *[
+                f"state:{state.snapshot_id or ''}:{state.token_id}:"
+                f"{state.observed_at.isoformat()}:{state.requested_size}"
+                for state in market_states
+            ],
+            *[f"signal:{signal.signal_id}" for signal in signals],
+            *[f"intent:{intent.intent_id}" for intent in paper_intents],
+        ]
+    )
+    digest = hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()
+    return str(uuid5(NAMESPACE_URL, f"replay:{market_id}:{digest}"))
 
 
 def build_replay_window_from_local_metadata(
@@ -68,10 +102,11 @@ def build_replay_window_from_local_metadata(
         *[link.source_event_id for link in links],
         *[source_event_id for signal in signals for source_event_id in signal.source_event_ids],
     }
+    # Only events that were actually linked to this market belong in its window.
     source_events = [
         event
         for event in store.list_source_events()
-        if not referenced_source_ids or event.source_event_id in referenced_source_ids
+        if event.source_event_id in referenced_source_ids
     ]
 
     return build_replay_window(

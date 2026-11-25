@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 from typing import Any
+from uuid import NAMESPACE_URL, uuid5
 
 from hydra_core.http import http_get, http_post_json
 from hydra_risk.liquidity import size_adjusted_fill_price
@@ -61,14 +62,22 @@ def normalize_clob_book(
 
     resolved_market_id = market_id or _first_string(payload, "market", "market_id", "marketId")
     observed_at = _parse_observed_at(payload)
+    book_hash = _first_string(payload, "hash")
     return OrderBookSnapshot(
+        snapshot_id=book_snapshot_id(resolved_token_id, observed_at, book_hash),
         market_id=resolved_market_id,
         token_id=resolved_token_id,
         observed_at=observed_at,
         bids=_normalize_levels(payload.get("bids")),
         asks=_normalize_levels(payload.get("asks")),
         raw_event_id=raw_event_id,
+        book_hash=book_hash,
+        tick_size=_float_or_none(payload.get("tick_size")),
     )
+
+
+def book_snapshot_id(token_id: str, observed_at: datetime, book_hash: str | None = None) -> str:
+    return str(uuid5(NAMESPACE_URL, f"book:{token_id}:{observed_at.isoformat()}:{book_hash or ''}"))
 
 
 def compute_executable_market_state(
@@ -98,6 +107,7 @@ def compute_executable_market_state(
     )
 
     return ExecutableMarketState(
+        snapshot_id=snapshot.snapshot_id,
         market_id=snapshot.market_id,
         token_id=snapshot.token_id,
         observed_at=snapshot.observed_at,
