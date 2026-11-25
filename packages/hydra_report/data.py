@@ -136,16 +136,24 @@ def _thin(points: list, limit: int) -> list:
     return [points[int(index * step)] for index in range(limit)]
 
 
-def load_live_dataset(*, max_discrepancies: int = 60, max_replays: int = 6) -> ReportDataset:
+def load_live_dataset(
+    *,
+    max_discrepancies: int = 60,
+    max_replays: int = 6,
+    store=None,
+    use_clickhouse: bool = True,
+) -> ReportDataset:
     from hydra_storage.factory import open_clickhouse, open_metadata_store
 
-    store = open_metadata_store()
-    try:
-        clickhouse = open_clickhouse()
-        clickhouse_counts: dict[str, Any] = clickhouse.table_counts()
-        clickhouse_counts.update(clickhouse.stream_coverage())
-    except Exception as exc:  # noqa: BLE001 - report still renders from metadata alone
-        clickhouse, clickhouse_counts = None, {"error": str(exc)}
+    store = store or open_metadata_store()
+    clickhouse, clickhouse_counts = None, {}
+    if use_clickhouse:
+        try:
+            clickhouse = open_clickhouse()
+            clickhouse_counts = clickhouse.table_counts()
+            clickhouse_counts.update(clickhouse.stream_coverage())
+        except Exception as exc:  # noqa: BLE001 - report still renders from metadata alone
+            clickhouse, clickhouse_counts = None, {"error": str(exc)}
 
     attributions = store.list_fill_attributions()
     intents = {intent.intent_id: intent for intent in store.list_order_intents()}
