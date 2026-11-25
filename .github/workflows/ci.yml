@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: hydra
+          POSTGRES_PASSWORD: hydra
+          POSTGRES_DB: hydra
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hydra -d hydra"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      clickhouse:
+        image: clickhouse/clickhouse-server:24.12
+        env:
+          CLICKHOUSE_DB: hydra
+          CLICKHOUSE_USER: hydra
+          CLICKHOUSE_PASSWORD: hydra
+          CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+        ports:
+          - 8123:8123
+        options: >-
+          --health-cmd "wget -qO- http://localhost:8123/ping || exit 1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      HYDRA_POSTGRES_DSN: postgresql://hydra:hydra@localhost:5432/hydra
+      HYDRA_CLICKHOUSE_URL: http://hydra:hydra@localhost:8123
+      HYDRA_REQUIRE_INTEGRATION: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv -p 3.12
+          uv pip install -e ".[dev]"
+      - name: Lint
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+      - name: Test (unit + integration against Postgres and ClickHouse)
+        run: .venv/bin/pytest -q -rs
+      - name: Render the report from the committed sample
+        run: .venv/bin/hydra report --source sample --out reports/sample-report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-report
+          path: reports/sample-report.html
