@@ -9,7 +9,7 @@ from hydra_schemas.markets import CanonicalMarket
 from hydra_schemas.replay import ReplayWindow
 from hydra_schemas.signals import MarketSignal
 from hydra_schemas.sources import SourceEvent
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.metadata import MetadataStore
 
 
 def build_replay_window(
@@ -81,7 +81,7 @@ def replay_window_id(
 
 def build_replay_window_from_local_metadata(
     *,
-    store: LocalMetadataStore,
+    store: MetadataStore,
     market_id: str,
 ) -> ReplayWindow:
     markets = [market for market in store.list_canonical_markets() if market.market_id == market_id]

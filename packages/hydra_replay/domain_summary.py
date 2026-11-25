@@ -9,12 +9,12 @@ from hydra_schemas.domains import (
     SignalSummary,
     SourceEventSummary,
 )
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.metadata import MetadataStore
 
 
 def build_domain_replay_summary(
     *,
-    store: LocalMetadataStore,
+    store: MetadataStore,
     config: DomainConfig,
     market_id: str,
 ) -> DomainReplaySummary:

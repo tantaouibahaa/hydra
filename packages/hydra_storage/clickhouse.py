@@ -24,7 +24,7 @@ class ClickHouseStore:
         return "clickhouse adapter ready; apply migrations before enabling writes"
 
     def apply_sql_file(self, path: Path) -> None:
-        for statement in _split_statements(path.read_text()):
+        for statement in split_statements(path.read_text()):
             self.execute(statement)
 
     def execute(self, sql: str) -> str:
@@ -135,8 +135,10 @@ class ClickHouseStore:
         response.raise_for_status()
 
 
-def _split_statements(sql: str) -> list[str]:
-    return [statement.strip() for statement in sql.split(";") if statement.strip()]
+def split_statements(sql: str) -> list[str]:
+    """Split a migration file on ';', dropping full-line '--' comments."""
+    lines = [line for line in sql.splitlines() if not line.strip().startswith("--")]
+    return [statement.strip() for statement in "\n".join(lines).split(";") if statement.strip()]
 
 
 def _clickhouse_datetime64(value: datetime) -> str:

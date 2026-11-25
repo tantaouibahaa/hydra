@@ -8,9 +8,8 @@ from hydra_core.logging import configure_logging
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.sources import SourceEvent
 from hydra_sources.html import parse_html_source_event
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.factory import open_metadata_store
 from hydra_storage.object_store import LocalObjectStore
-from hydra_storage.postgres import PostgresConfig, PostgresStore
 
 app = typer.Typer(help="Collect authoritative source events.")
 
@@ -25,7 +24,7 @@ def collect_html_source_event(
 ) -> SourceEvent:
     settings = get_settings()
     store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
-    metadata_store = _metadata_store(metadata_backend)
+    metadata_store = open_metadata_store(metadata_backend)
 
     if fixture:
         html = fixture.read_text()
@@ -54,8 +53,7 @@ def collect_html_source_event(
             metadata={"collector": "source_events"},
         )
         raw_event_id = envelope.event_id
-        if metadata_store:
-            metadata_store.save_raw_event(envelope)
+        metadata_store.save_raw_event(envelope)
 
     event = parse_html_source_event(
         html=html,
@@ -64,8 +62,7 @@ def collect_html_source_event(
         raw_event_id=raw_event_id,
         payload_hash=payload_hash,
     )
-    if isinstance(metadata_store, LocalMetadataStore):
-        metadata_store.save_source_event(event)
+    metadata_store.save_source_event(event)
     return event
 
 
@@ -79,7 +76,7 @@ def run(
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
     metadata_backend: str = typer.Option(
         "local",
-        help="Metadata backend: local, postgres, or none.",
+        help="local, postgres, or none.",
     ),
 ) -> None:
     configure_logging(get_settings().log_level)
@@ -95,19 +92,6 @@ def run(
 
 def main() -> None:
     app()
-
-
-def _metadata_store(metadata_backend: str):
-    settings = get_settings()
-    match metadata_backend:
-        case "local":
-            return LocalMetadataStore(settings.data_dir / "metadata")
-        case "postgres":
-            return PostgresStore(PostgresConfig(settings.postgres_dsn))
-        case "none":
-            return None
-        case _:
-            raise ValueError("metadata_backend must be one of: local, postgres, none")
 
 
 if __name__ == "__main__":

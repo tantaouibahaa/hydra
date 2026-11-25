@@ -60,9 +60,7 @@ def run(
         help="Use one local HTML fixture for each configured source instead of fetching live URLs.",
     ),
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
-    metadata_backend: str = typer.Option(
-        "local", help="Metadata backend: local, postgres, or none."
-    ),
+    metadata_backend: str = typer.Option("local", help="local, postgres, or none."),
 ) -> None:
     configure_logging(get_settings().log_level)
     events = collect_domain_source_events(

@@ -4,16 +4,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "packages"))
 
-from hydra_core.config import get_settings  # noqa: E402
-from hydra_storage.clickhouse import ClickHouseConfig, ClickHouseStore  # noqa: E402
+from hydra_storage.factory import open_clickhouse  # noqa: E402
+from hydra_storage.migrations import apply_clickhouse_migrations  # noqa: E402
 
 
 def main() -> None:
-    settings = get_settings()
-    store = ClickHouseStore(ClickHouseConfig(settings.clickhouse_url))
-    for migration in sorted((ROOT / "migrations/clickhouse").glob("*.sql")):
-        store.apply_sql_file(migration)
-        print(f"applied {migration}")
+    applied = apply_clickhouse_migrations(open_clickhouse())
+    print(f"applied {applied}" if applied else "clickhouse schema up to date")
 
 
 if __name__ == "__main__":

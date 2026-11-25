@@ -9,9 +9,8 @@ from hydra_core.logging import configure_logging
 from hydra_polymarket.gamma import GammaClient, normalize_gamma_market
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.markets import CanonicalMarket
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.factory import open_metadata_store
 from hydra_storage.object_store import LocalObjectStore
-from hydra_storage.postgres import PostgresConfig, PostgresStore
 
 app = typer.Typer(help="Collect Polymarket market metadata.")
 
@@ -25,7 +24,7 @@ def collect_gamma_markets(
 ) -> list[CanonicalMarket]:
     settings = get_settings()
     store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
-    metadata_store = _metadata_store(metadata_backend)
+    metadata_store = open_metadata_store(metadata_backend)
 
     if fixture:
         payloads = [_load_fixture(fixture)]
@@ -49,12 +48,10 @@ def collect_gamma_markets(
                 metadata={"collector": "market_metadata"},
             )
             raw_event_id = envelope.event_id
-            if metadata_store:
-                metadata_store.save_raw_event(envelope)
+            metadata_store.save_raw_event(envelope)
 
         market = normalize_gamma_market(payload, raw_event_id=raw_event_id)
-        if metadata_store:
-            metadata_store.save_canonical_market(market)
+        metadata_store.save_canonical_market(market)
         markets.append(market)
     return markets
 
@@ -66,7 +63,7 @@ def run(
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
     metadata_backend: str = typer.Option(
         "local",
-        help="Metadata backend: local, postgres, or none.",
+        help="local, postgres, or none.",
     ),
 ) -> None:
     configure_logging(get_settings().log_level)
@@ -89,19 +86,6 @@ def _load_fixture(path: Path) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError("fixture must contain one market object")
     return payload
-
-
-def _metadata_store(metadata_backend: str):
-    settings = get_settings()
-    match metadata_backend:
-        case "local":
-            return LocalMetadataStore(settings.data_dir / "metadata")
-        case "postgres":
-            return PostgresStore(PostgresConfig(settings.postgres_dsn))
-        case "none":
-            return None
-        case _:
-            raise ValueError("metadata_backend must be one of: local, postgres, none")
 
 
 if __name__ == "__main__":

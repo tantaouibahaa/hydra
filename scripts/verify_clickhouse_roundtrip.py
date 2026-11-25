@@ -10,13 +10,13 @@ from hydra_core.config import get_settings  # noqa: E402
 from hydra_polymarket.clob import compute_executable_market_state, normalize_clob_book  # noqa: E402
 from hydra_polymarket.data_api import normalize_trade  # noqa: E402
 from hydra_storage.clickhouse import ClickHouseConfig, ClickHouseStore  # noqa: E402
+from hydra_storage.migrations import apply_clickhouse_migrations  # noqa: E402
 
 
 def main() -> None:
     settings = get_settings()
     store = ClickHouseStore(ClickHouseConfig(settings.clickhouse_url))
-    for migration in sorted((ROOT / "migrations/clickhouse").glob("*.sql")):
-        store.apply_sql_file(migration)
+    apply_clickhouse_migrations(store)
 
     book_payload = json.loads((ROOT / "tests/fixtures/polymarket/sample_book.json").read_text())
     trade_payload = json.loads((ROOT / "tests/fixtures/polymarket/sample_trade.json").read_text())

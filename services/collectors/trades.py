@@ -9,7 +9,7 @@ from hydra_core.logging import configure_logging
 from hydra_polymarket.data_api import DataApiClient, normalize_trade
 from hydra_schemas.events import RawEventEnvelope
 from hydra_schemas.trades import MarketTrade
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.factory import open_metadata_store
 from hydra_storage.object_store import LocalObjectStore
 
 app = typer.Typer(help="Collect public Polymarket Data API trades.")
@@ -30,7 +30,7 @@ def collect_trades(
     object_store = LocalObjectStore(
         root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket
     )
-    metadata_store = _metadata_store(metadata_backend)
+    metadata_store = open_metadata_store(metadata_backend)
 
     if fixture:
         payloads = _load_fixture_list(fixture)
@@ -62,12 +62,10 @@ def collect_trades(
                 metadata={"collector": "trades"},
             )
             raw_event_id = envelope.event_id
-            if metadata_store:
-                metadata_store.save_raw_event(envelope)
+            metadata_store.save_raw_event(envelope)
 
         trade = normalize_trade(payload, raw_event_id=raw_event_id)
-        if isinstance(metadata_store, LocalMetadataStore):
-            metadata_store.save_trade(trade)
+        metadata_store.save_trade(trade)
         trades.append(trade)
     return trades
 
@@ -81,7 +79,7 @@ def run(
     side: str | None = typer.Option(None, help="BUY or SELL."),
     fixture: Path | None = typer.Option(None, help="Load trade fixture JSON instead of Data API."),
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
-    metadata_backend: str = typer.Option("local", help="Metadata backend: local or none."),
+    metadata_backend: str = typer.Option("local", help="local, postgres, or none."),
 ) -> None:
     configure_logging(get_settings().log_level)
     trades = collect_trades(
@@ -109,16 +107,6 @@ def _load_fixture_list(path: Path) -> list[dict[str, Any]]:
     if isinstance(payload, list) and all(isinstance(item, dict) for item in payload):
         return payload
     raise ValueError("trade fixture must contain one trade object or a list of trade objects")
-
-
-def _metadata_store(metadata_backend: str):
-    match metadata_backend:
-        case "local":
-            return LocalMetadataStore(get_settings().data_dir / "metadata")
-        case "none":
-            return None
-        case _:
-            raise ValueError("metadata_backend must be one of: local, none")
 
 
 if __name__ == "__main__":

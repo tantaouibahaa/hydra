@@ -13,9 +13,8 @@ from hydra_polymarket.clob import (
 )
 from hydra_schemas.books import ExecutableMarketState
 from hydra_schemas.events import RawEventEnvelope
-from hydra_storage.local_metadata import LocalMetadataStore
+from hydra_storage.factory import open_metadata_store
 from hydra_storage.object_store import LocalObjectStore
-from hydra_storage.postgres import PostgresConfig, PostgresStore
 
 app = typer.Typer(help="Collect Polymarket CLOB book snapshots.")
 
@@ -31,7 +30,7 @@ def collect_clob_book_state(
 ) -> ExecutableMarketState:
     settings = get_settings()
     store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
-    metadata_store = _metadata_store(metadata_backend)
+    metadata_store = open_metadata_store(metadata_backend)
 
     if fixture:
         payload = _load_fixture(fixture)
@@ -55,8 +54,7 @@ def collect_clob_book_state(
             metadata={"collector": "clob_books", "token_id": token_id},
         )
         raw_event_id = envelope.event_id
-        if metadata_store:
-            metadata_store.save_raw_event(envelope)
+        metadata_store.save_raw_event(envelope)
 
     snapshot = normalize_clob_book(
         payload,
@@ -66,9 +64,8 @@ def collect_clob_book_state(
     )
     state = compute_executable_market_state(snapshot, requested_size=requested_size)
 
-    if isinstance(metadata_store, LocalMetadataStore):
-        metadata_store.save_book_snapshot(snapshot)
-        metadata_store.save_executable_market_state(state)
+    metadata_store.save_book_snapshot(snapshot)
+    metadata_store.save_executable_market_state(state)
 
     return state
 
@@ -82,7 +79,7 @@ def run(
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
     metadata_backend: str = typer.Option(
         "local",
-        help="Metadata backend: local, postgres, or none.",
+        help="local, postgres, or none.",
     ),
 ) -> None:
     configure_logging(get_settings().log_level)
@@ -106,19 +103,6 @@ def _load_fixture(path: Path) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError("fixture must contain one book object")
     return payload
-
-
-def _metadata_store(metadata_backend: str):
-    settings = get_settings()
-    match metadata_backend:
-        case "local":
-            return LocalMetadataStore(settings.data_dir / "metadata")
-        case "postgres":
-            return PostgresStore(PostgresConfig(settings.postgres_dsn))
-        case "none":
-            return None
-        case _:
-            raise ValueError("metadata_backend must be one of: local, postgres, none")
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     clickhouse_url: str = "http://hydra:hydra@localhost:8123"
     redis_url: str = "redis://localhost:6379/0"
 
+    metadata_backend: str = "local"
     object_store_backend: str = "local"
     object_store_bucket: str = "hydra-raw"
 
