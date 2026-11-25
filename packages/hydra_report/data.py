@@ -234,7 +234,7 @@ def load_live_dataset(
     return ReportDataset(
         generated_at=datetime.now(UTC),
         source="live",
-        domain_id=run_summary.get("domain_id"),
+        domain_id=run_summary.get("domain_id") or (candidates[0].domain_id if candidates else None),
         run=run_summary,
         metadata_counts=store.count_records(),
         clickhouse_counts=clickhouse_counts,

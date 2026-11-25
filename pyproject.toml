@@ -50,3 +50,6 @@ ignore = ["B008"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["hydra_*", "hydra_api", "services"]
+
+[tool.setuptools.package-data]
+hydra_report = ["templates/*.j2"]
