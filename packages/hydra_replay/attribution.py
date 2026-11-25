@@ -48,5 +48,6 @@ def attribute_fill_to_mark(
         mark_price=mark_price,
         filled_size=fill.filled_size,
         mark_to_market_pnl=pnl,
+        net_pnl=pnl,
         basis=basis,
     )

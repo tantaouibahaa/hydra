@@ -34,6 +34,9 @@ class RecordSpec:
     key: Callable[[Any], str]
     market_id: Callable[[Any], str | None]
     recorded_at: Callable[[Any], datetime | None]
+    # Immutable records keep their first version (a re-run never rewrites creation times);
+    # mutable ones (markets, rules, attributions...) are upserted.
+    immutable: bool = True
 
     @property
     def filename(self) -> str:
@@ -65,6 +68,7 @@ SPECS: dict[str, RecordSpec] = {
             key=lambda r: r.market_id,
             market_id=lambda r: r.market_id,
             recorded_at=_none,
+            immutable=False,
         ),
         RecordSpec(
             "parsed_rules",
@@ -72,6 +76,7 @@ SPECS: dict[str, RecordSpec] = {
             key=lambda r: r.market_id,
             market_id=lambda r: r.market_id,
             recorded_at=_none,
+            immutable=False,
         ),
         RecordSpec(
             "book_snapshots",
@@ -128,6 +133,7 @@ SPECS: dict[str, RecordSpec] = {
             key=lambda r: r.fill_id,
             market_id=lambda r: r.market_id,
             recorded_at=_none,
+            immutable=False,
         ),
         RecordSpec(
             "trades",
@@ -149,6 +155,7 @@ SPECS: dict[str, RecordSpec] = {
             key=lambda r: f"{r.domain_id}:{r.market_id}",
             market_id=lambda r: r.market_id,
             recorded_at=_none,
+            immutable=False,
         ),
         RecordSpec(
             "discrepancies",
@@ -170,6 +177,7 @@ SPECS: dict[str, RecordSpec] = {
             key=lambda r: r.replay_id,
             market_id=lambda r: r.market_id,
             recorded_at=lambda r: r.opened_at,
+            immutable=False,
         ),
     )
 }

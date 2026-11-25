@@ -29,7 +29,7 @@ class LocalMetadataStore(MetadataStore):
         line = model.model_dump_json()
         key = spec.key(model)
         index = self._load_index(record_type)
-        if index.get(key) == line:
+        if index.get(key) == line or (spec.immutable and key in index):
             return False
         with (self.root_dir / spec.filename).open("a", encoding="utf-8") as handle:
             handle.write(line)

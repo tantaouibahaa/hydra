@@ -67,7 +67,7 @@ class PostgresStore(MetadataStore):
         elif record_type == "parsed_rules":
             self._save_parsed_rule(model)
         else:
-            self._save_generic(record_type, model)
+            return self._save_generic(record_type, model)
         return True
 
     def list_records(self, record_type: str) -> list:
@@ -87,18 +87,24 @@ class PostgresStore(MetadataStore):
         return [spec.model.model_validate(row["payload"]) for row in rows]
 
     # Writers --------------------------------------------------------------------------
-    def _save_generic(self, record_type: str, model: BaseModel) -> None:
+    def _save_generic(self, record_type: str, model: BaseModel) -> bool:
         spec = spec_for(record_type)
         assert spec.name in GENERIC_TABLES
-        self.execute(
-            f"""
-            INSERT INTO {spec.name} (record_key, market_id, recorded_at, payload)
-            VALUES (%(key)s, %(market_id)s, %(recorded_at)s, %(payload)s)
-            ON CONFLICT (record_key) DO UPDATE SET
+        conflict = (
+            "DO NOTHING"
+            if spec.immutable
+            else """DO UPDATE SET
               market_id = EXCLUDED.market_id,
               recorded_at = EXCLUDED.recorded_at,
               payload = EXCLUDED.payload,
-              updated_at = now()
+              updated_at = now()"""
+        )
+        rows = self.execute(
+            f"""
+            INSERT INTO {spec.name} (record_key, market_id, recorded_at, payload)
+            VALUES (%(key)s, %(market_id)s, %(recorded_at)s, %(payload)s)
+            ON CONFLICT (record_key) {conflict}
+            RETURNING record_key
             """,
             {
                 "key": spec.key(model),
@@ -107,6 +113,7 @@ class PostgresStore(MetadataStore):
                 "payload": Json(model.model_dump(mode="json")),
             },
         )
+        return bool(rows)
 
     def _save_raw_event(self, event: RawEventEnvelope) -> None:
         self.execute(
@@ -120,16 +127,7 @@ class PostgresStore(MetadataStore):
               %(observed_at)s, %(payload_hash)s, %(raw_object_path)s, %(parser_version)s,
               %(ingest_version)s, %(metadata)s
             )
-            ON CONFLICT (event_id) DO UPDATE SET
-              source = EXCLUDED.source,
-              source_type = EXCLUDED.source_type,
-              source_url = EXCLUDED.source_url,
-              observed_at = EXCLUDED.observed_at,
-              payload_hash = EXCLUDED.payload_hash,
-              raw_object_path = EXCLUDED.raw_object_path,
-              parser_version = EXCLUDED.parser_version,
-              ingest_version = EXCLUDED.ingest_version,
-              metadata = EXCLUDED.metadata
+            ON CONFLICT (event_id) DO NOTHING
             """,
             {**event.model_dump(), "metadata": Json(event.metadata)},
         )

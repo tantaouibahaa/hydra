@@ -21,15 +21,27 @@ def test_rerunning_a_stage_does_not_duplicate_jsonl_rows(tmp_path) -> None:
     assert len(store.list_signals()) == 1
 
 
-def test_updated_record_is_appended_and_latest_version_wins(tmp_path) -> None:
+def test_immutable_records_keep_their_first_version(tmp_path) -> None:
     store = LocalMetadataStore(tmp_path)
     store.save_signal(MarketSignal(signal_id="s1", strategy="a", market_id="m1", confidence=0.1))
     store.save_signal(MarketSignal(signal_id="s1", strategy="a", market_id="m1", confidence=0.9))
 
-    signals = store.list_signals()
+    assert [signal.confidence for signal in store.list_signals()] == [0.1]
+    assert len(store.read_jsonl("signals.jsonl")) == 1
 
-    assert len(signals) == 1
-    assert signals[0].confidence == 0.9
+
+def test_mutable_record_update_appends_and_latest_wins(tmp_path) -> None:
+    from hydra_schemas.execution import FillAttribution
+
+    store = LocalMetadataStore(tmp_path)
+    base = dict(fill_id="f", intent_id="i", market_id="m", token_id="t", side="buy")
+    store.save_fill_attribution(FillAttribution(**base, status="filled", basis="unmarked"))
+    store.save_fill_attribution(FillAttribution(**base, status="filled", basis="marked"))
+
+    attributions = store.list_fill_attributions()
+
+    assert len(attributions) == 1
+    assert attributions[0].basis == "marked"
 
 
 def test_market_dedupes_on_market_id(tmp_path) -> None:

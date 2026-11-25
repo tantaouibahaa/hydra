@@ -15,6 +15,7 @@ from hydra_polymarket.clob import compute_executable_market_state, normalize_clo
 from hydra_polymarket.gamma import normalize_gamma_market  # noqa: E402
 from hydra_signals.source_reaction import build_source_reaction_signal  # noqa: E402
 from hydra_sources.html import parse_html_source_event  # noqa: E402
+from hydra_storage.factory import open_metadata_store  # noqa: E402
 
 app = typer.Typer(help="Create an explicit paper-only decision artifact from fixtures.")
 
@@ -28,7 +29,9 @@ def run(
     side: str = typer.Option(..., help="Paper side: buy or sell."),
     price: float = typer.Option(..., min=0.0, max=1.0, help="Paper limit price."),
     size: float = typer.Option(..., min=0.000001, help="Paper order size."),
+    metadata_backend: str = typer.Option("local", help="Persist to: local, postgres or none."),
 ) -> None:
+    store = open_metadata_store(metadata_backend)
     source_event = parse_html_source_event(
         html=source_fixture.read_text(),
         source=source,
@@ -56,6 +59,13 @@ def run(
     )
     paper_result = PaperExecutionAdapter().submit(intent)
 
+    store.save_canonical_market(market)
+    store.save_source_event(source_event)
+    store.save_book_snapshot(book)
+    store.save_executable_market_state(market_state)
+    store.save_market_source_link(links[0])
+    store.save_signal(signal)
+    store.save_order_intent(intent)
     typer.echo(
         json.dumps(
             {
