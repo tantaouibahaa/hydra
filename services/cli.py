@@ -70,6 +70,9 @@ def run(
     max_stream_tokens: int = typer.Option(200, min=2, help="Cap on streamed asset ids."),
     scan_events: int = typer.Option(25, min=0, help="Neg-risk events to scan per cycle."),
     paper_size: float = typer.Option(25.0, min=1.0, help="Paper order size in shares."),
+    follow_min_notional: float = typer.Option(
+        500.0, min=0.0, help="Minimum USDC notional of a taker print for large_print_follow."
+    ),
     horizon: str = typer.Option("300s", help="Mark-to-market horizon after a decision."),
     metadata_backend: str = typer.Option(None, help="local, postgres or none."),
     clickhouse: bool = typer.Option(True, help="Write books/streams to ClickHouse."),
@@ -87,6 +90,7 @@ def run(
         max_stream_tokens=max_stream_tokens,
         scan_events=scan_events,
         paper_size=paper_size,
+        follow_min_notional=follow_min_notional,
         horizon_seconds=parse_duration(horizon),
         use_clickhouse=clickhouse,
     )
