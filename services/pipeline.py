@@ -82,6 +82,12 @@ class PipelineConfig:
     latencies: tuple[float, ...] = LATENCY_GRID
     horizon_seconds: float = DEFAULT_HORIZON
     fetch_item_pages: int = 0
+    # Only items published this recently (relative to receipt) may trigger signals; older
+    # feed history is linked for context but never traded on.
+    source_lookback_hours: float = 24.0
+    follow_min_notional: float = 500.0
+    follow_per_cycle: int = 5
+    max_links_per_source: int = 3
     use_clickhouse: bool = True
 
 
@@ -133,6 +139,7 @@ class Pipeline:
         self.processor: MarketStreamProcessor | None = None
         self._stop_stream = None
         self.cycles: list[CycleStats] = []
+        self._flow_cursor: datetime | None = None
         self.stream_stats: dict[str, Any] = {}
 
     # Discovery -------------------------------------------------------------------------
@@ -283,11 +290,17 @@ class Pipeline:
         )
         stats.new_source_events = len(new_events)
         markets = [candidate.market for candidate in self.candidates]
+        cutoff = datetime.now(UTC) - timedelta(hours=self.config.source_lookback_hours)
         for source_event in new_events:
-            for link in link_source_event_to_markets(source_event, markets):
+            published = source_event.observed_at or source_event.received_at
+            fresh = published >= cutoff
+            links = link_source_event_to_markets(source_event, markets)
+            for link in links[: self.config.max_links_per_source]:
                 if not self.store.save_market_source_link(link):
                     continue
                 stats.new_links += 1
+                if not fresh or link.requires_manual_review:
+                    continue
                 market = next(m for m in markets if m.market_id == link.market_id)
                 yes_book = books.get(market.yes_token_id or "")
                 state = (
@@ -329,6 +342,71 @@ class Pipeline:
         intent.decision_time = signal.decision_time
         if self.store.save_order_intent(intent):
             stats.new_intents += 1
+
+    def flow_stage(self, stats: CycleStats) -> None:
+        """Demo strategy: follow large taker BUY prints seen on the WebSocket.
+
+        Decision time is the local receipt time of the print, so the latency sweep measures
+        exactly how fast the follow would have needed to be. A research probe, not an edge.
+        """
+        if self.clickhouse is None or self.processor is None:
+            return
+        since = self._flow_cursor or datetime.now(UTC) - timedelta(
+            seconds=self.config.cycle_seconds
+        )
+        rows = self.clickhouse.select_json_each_row(
+            """
+            SELECT received_at, token_id, price, size, side, transaction_hash
+            FROM hydra.last_trades
+            WHERE received_at > {since:DateTime64(3, 'UTC')}
+              AND upper(side) = 'BUY'
+              AND price BETWEEN 0.05 AND 0.95
+              AND price * size >= {min_notional:Float64}
+            ORDER BY price * size DESC
+            LIMIT {limit:UInt32}
+            """,
+            {
+                "since": since.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
+                "min_notional": self.config.follow_min_notional,
+                "limit": self.config.follow_per_cycle,
+            },
+        )
+        self._flow_cursor = datetime.now(UTC)
+        token_market = {
+            token: market.market_id for market in self._all_markets() for token in market.token_ids
+        }
+        for row in rows:
+            market_id = token_market.get(row["token_id"])
+            if market_id is None:
+                continue
+            decided = datetime.fromisoformat(row["received_at"]).replace(tzinfo=UTC)
+            signal = MarketSignal(
+                signal_id=str(
+                    uuid5(NAMESPACE_URL, f"print:{row['token_id']}:{row['transaction_hash']}")
+                ),
+                strategy="large_print_follow",
+                market_id=market_id,
+                decision_time=decided,
+                generated_at=decided,
+                direction="buy",
+                confidence=0.1,
+                uncertainty_reason=f"follows a {row['price'] * row['size']:.0f} USDC taker buy",
+                recommended_action="paper_follow",
+            )
+            if self.store.save_signal(signal):
+                stats.new_signals += 1
+            intent = create_paper_order_intent(
+                signal=signal,
+                token_id=row["token_id"],
+                side="buy",
+                price=min(0.99, row["price"]),
+                size=self.config.paper_size,
+                max_slippage_bps=self.config.limit_slippage_bps,
+            )
+            intent.strategy = "large_print_follow"
+            intent.decision_time = decided
+            if self.store.save_order_intent(intent):
+                stats.new_intents += 1
 
     def scan_stage(self, stats: CycleStats, books: dict[str, OrderBookSnapshot]) -> None:
         rules = {rule.market_id: rule for rule in self.store.list_parsed_rules()}
@@ -475,6 +553,7 @@ class Pipeline:
         books = self._stage(stats, "books", self.current_books, stats) or {}
         self._stage(stats, "sources", self.source_stage, stats, books)
         self._stage(stats, "scan", self.scan_stage, stats, books)
+        self._stage(stats, "flow", self.flow_stage, stats)
         self._stage(stats, "attribution", self.attribution_stage, stats, final=final)
         self.cycles.append(stats)
         logger.info("cycle %s", json.dumps(asdict(stats)))

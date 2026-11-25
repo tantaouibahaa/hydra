@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydra report</title>
+{% if plotly_inline %}<script type="text/javascript">{{ plotly_inline | safe }}</script>
+{% else %}<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>{% endif %}
+<style>
+  :root { --ink: {{ palette.ink }}; --muted: {{ palette.muted }}; --grid: {{ palette.grid }};
+          --accent: {{ palette.accent }}; --good: {{ palette.good }}; --bad: {{ palette.bad }}; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f6f7fa; color: var(--ink);
+         font: 14px/1.5 Inter, -apple-system, "Segoe UI", sans-serif; }
+  header { background: #111827; color: #f3f4f6; padding: 28px 40px 22px; }
+  header h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: 0.2px; }
+  header p { margin: 0; color: #aab1c2; }
+  .banner { background: #fff4e5; border-bottom: 1px solid #f0d3a8; color: #7a4b0e;
+            padding: 10px 40px; font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px 24px 60px; }
+  section { background: white; border: 1px solid var(--grid); border-radius: 10px;
+            padding: 20px 22px; margin-bottom: 20px; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi { border: 1px solid var(--grid); border-radius: 8px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 20px; }
+  .kpi span { color: var(--muted); font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid);
+           vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .flag { display: inline-block; background: #eef1f7; border-radius: 4px; padding: 0 6px;
+          margin: 1px 2px 1px 0; font-size: 11px; color: #3b4357; }
+  .yes { color: var(--good); font-weight: 600; } .no { color: var(--bad); font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .replay h3 { font-size: 13.5px; margin: 0 0 2px; }
+  .replay p { margin: 0 0 6px; color: var(--muted); font-size: 12px; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 10px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hydra · Polymarket market intelligence</h1>
+  <p>{{ dataset.source | capitalize }} data · domain {{ dataset.domain_id or "n/a" }} ·
+     generated {{ dataset.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}
+     {% if dataset.run.started_at %}· run {{ dataset.run.started_at[:16].replace("T", " ") }} →
+     {{ dataset.run.finished_at[11:16] }} UTC{% endif %}</p>
+</header>
+<div class="banner">Paper trading only. Hydra never places orders; every fill below is simulated
+  against recorded order books.</div>
+<main>
+
+<section>
+  <h2>Run at a glance</h2>
+  <p class="sub">Rows persisted by the pipeline (metadata store) and the WebSocket stream (ClickHouse).</p>
+  <div class="kpis">
+    {% set cc = dataset.clickhouse_counts %}
+    <div class="kpi"><b>{{ "{:,}".format(cc.get("book_snapshots", 0)) }}</b><span>book snapshots</span></div>
+    <div class="kpi"><b>{{ "{:,}".format(cc.get("book_deltas", 0)) }}</b><span>book deltas</span></div>
+    <div class="kpi"><b>{{ "{:,}".format(cc.get("raw_ws_messages", 0)) }}</b><span>raw WS messages</span></div>
+    <div class="kpi"><b>{{ cc.get("tokens", "–") }}</b><span>streamed tokens</span></div>
+    <div class="kpi"><b>{{ dataset.metadata_counts.get("source_events", 0) }}</b><span>source items</span></div>
+    <div class="kpi"><b>{{ dataset.metadata_counts.get("market_source_links", 0) }}</b><span>source↔market links</span></div>
+    <div class="kpi"><b>{{ dataset.metadata_counts.get("discrepancies", 0) }}</b><span>discrepancies logged</span></div>
+    <div class="kpi"><b>{{ dataset.metadata_counts.get("order_intents", 0) }}</b><span>paper intents</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Neg-risk basket discrepancies</h2>
+  <p class="sub">Executable (size-adjusted) basket prices against the guaranteed payout, before and
+    after the Polymarket taker fee curve. Green = still positive after fees with no blocking
+    rule-risk flag.</p>
+  {% if charts.discrepancies %}{{ charts.discrepancies | safe }}{% else %}<p>No discrepancies recorded.</p>{% endif %}
+  {% if dataset.discrepancies %}
+  <table>
+    <tr><th>Event</th><th>Check</th><th class="num">Legs</th><th class="num">Size</th>
+        <th class="num">Gross ¢</th><th class="num">Fees $</th><th class="num">Net ¢</th>
+        <th>Executable</th><th>Rule-risk flags</th></tr>
+    {% for d in dataset.discrepancies[:20] %}
+    <tr><td>{{ (d.event_title or "")[:60] }}</td><td>{{ d.kind.replace("neg_risk_", "") }}</td>
+        <td class="num">{{ d.legs | length }}</td><td class="num">{{ "%g" | format(d.size) }}</td>
+        <td class="num">{{ "%.2f" | format(d.gross_edge * 100) }}</td>
+        <td class="num">{{ "%.3f" | format(d.fees_total) }}</td>
+        <td class="num">{{ "%.2f" | format(d.net_edge * 100) }}</td>
+        <td>{% if d.executable %}<span class="yes">yes</span>{% else %}<span class="no">no</span>{% endif %}</td>
+        <td>{% for f in d.rule_risk_flags %}<span class="flag">{{ f }}</span>{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+
+{% if charts.baskets %}
+<section>
+  <h2>Basket pricing over the run</h2>
+  <p class="sub">Sum of best YES asks per neg-risk event, every scan. Below the dotted line the
+    YES basket costs less than its $1 payout (before fees and rule risk).</p>
+  {{ charts.baskets | safe }}
+</section>
+{% endif %}
+
+<section>
+  <h2>Replay timelines</h2>
+  <p class="sub">Mid and spread reconstructed from ClickHouse book snapshots (local receipt
+    time) around paper decisions and the source events that triggered them.</p>
+  {% if replays %}
+  <div class="grid2">
+  {% for replay, chart in replays %}
+    <div class="replay">
+      <h3>{{ replay.question[:90] }}</h3>
+      <p>{{ replay.strategy or "" }} · {{ replay.side }} @ {{ "%.3f" | format(replay.paper_price or 0) }}
+        {% if replay.net_pnl is not none %}· net {{ "%+.2f" | format(replay.net_pnl) }} USDC{% endif %}
+        {% if replay.source_title %}· <a href="{{ replay.source_url }}">{{ replay.source_title[:60] }}</a>{% endif %}
+        · {{ replay.snapshot_ids | length }} snapshot ids</p>
+      {{ chart | safe }}
+    </div>
+  {% endfor %}
+  </div>
+  {% else %}<p>No replay windows yet.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Latency sensitivity</h2>
+  <p class="sub">Each paper intent re-filled at 0 s, 1 s, 5 s, 30 s and 5 min after the decision
+    against the book Hydra had received at that time.</p>
+  {% if charts.latency %}{{ charts.latency | safe }}{% else %}<p>No attributed intents yet.</p>{% endif %}
+</section>
+
+<section>
+  <h2>PnL attribution</h2>
+  <p class="sub">Primary scenario (1 s latency) summed over all paper intents, marked at the
+    horizon by exiting through the book.</p>
+  {% if charts.waterfall %}{{ charts.waterfall | safe }}{% endif %}
+  {% if dataset.performance %}
+  <table>
+    <tr><th>Strategy</th><th class="num">Intents</th><th class="num">Filled</th>
+        <th class="num">Partial</th><th class="num">Missed</th><th class="num">Alpha</th>
+        <th class="num">Spread</th><th class="num">Fees</th><th class="num">Net PnL</th>
+        <th class="num">Settlement PnL</th></tr>
+    {% for p in dataset.performance %}
+    <tr><td>{{ p.strategy }}</td><td class="num">{{ p.total_intents }}</td>
+        <td class="num">{{ p.filled_count }}</td><td class="num">{{ p.partial_count }}</td>
+        <td class="num">{{ p.missed_count }}</td><td class="num">{{ "%.2f" | format(p.alpha) }}</td>
+        <td class="num">{{ "%.2f" | format(p.spread_cost) }}</td>
+        <td class="num">{{ "%.2f" | format(p.fees) }}</td>
+        <td class="num">{{ "%.2f" | format(p.net_pnl) }}</td>
+        <td class="num">{{ "%.2f" | format(p.settlement_pnl) if p.settlement_pnl is not none else "–" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+
+{% if dataset.markets %}
+<section>
+  <h2>Domain markets tracked</h2>
+  <p class="sub">Top candidates selected by the domain matcher from pinned Gamma tags.</p>
+  <table>
+    <tr><th>Market</th><th class="num">Domain score</th><th>Matched keywords</th></tr>
+    {% for m in dataset.markets[:15] %}
+    <tr><td>{{ m.question }}</td><td class="num">{{ "%.2f" | format(m.score) }}</td>
+        <td>{% for k in m.matched %}<span class="flag">{{ k }}</span>{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+</main>
+<footer>Hydra · research and paper trading only · not investment advice</footer>
+</body>
+</html>

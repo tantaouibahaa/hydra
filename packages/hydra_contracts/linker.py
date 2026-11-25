@@ -20,7 +20,12 @@ STOPWORDS = {
     january february march april may june july august september october november december
     monday tuesday wednesday thursday friday saturday sunday announces announced issues
     statement statements release releases press update updates meeting meetings open
-    scheduled committee working group informal
+    scheduled committee working group informal federal reserve board commission
+    department agency government united states national office http https www gov htm
+    html com org news announce continue country house white section president
+    presidential executive order orders including state subject general act amended issued
+    effect effective need global part protection evidence impose reduce purpose pursuant
+    hereby authority law laws public people american policy secretary administration
     """.split()
 }
 DOMAIN_RE = re.compile(
@@ -64,8 +69,15 @@ def link_source_event_to_markets(
         if not matched_terms:
             continue
         domain_match = _source_domain_matches(source_event, market_text)
-        # Without the rules naming this source, require a salient (specific) shared term.
-        if not domain_match and not any(len(term) >= 5 for term in matched_terms):
+        # Require a specific shared term; when the rules name this source a shorter one
+        # (an acronym such as "fomc") is enough.
+        # The shared term must also be about the market's subject (its question), not just
+        # resolution boilerplate.
+        salient_length = 4 if domain_match else 5
+        question_terms = _terms(market.question)
+        if not any(
+            len(term) >= salient_length and term in question_terms for term in matched_terms
+        ):
             continue
 
         score = len(matched_terms) / max(min(len(market_terms), 25), 1)
@@ -87,7 +99,7 @@ def link_source_event_to_markets(
                     if domain_match
                     else []
                 ),
-                requires_manual_review=score < 0.30 or not domain_match,
+                requires_manual_review=score < 0.30 or not domain_match or len(matched_terms) < 2,
             )
         )
 
