@@ -66,8 +66,8 @@ Bad AI jobs:
 
 ## Repo Hygiene
 
-- This repo currently contains research material, not an established application scaffold.
-- Before adding dependencies, create the minimal project structure needed for the task and document the commands here.
+- The application lives in `packages/hydra_*`, `services/` (collectors, jobs, the `hydra` CLI and pipeline) and `apps/api`.
+- Before adding dependencies, document the commands they need here and in the README.
 - Keep changes small and aligned with the current project stage.
 - Avoid broad refactors or speculative framework setup unless the user asks for implementation scaffolding.
 - Prefer durable notes, schemas, scripts, and replayable artifacts over one-off analysis.
@@ -76,8 +76,8 @@ Bad AI jobs:
 
 Use these baseline commands after code changes:
 
-- `python -m compileall packages apps services scripts`
-- `pytest`
+- `.venv/bin/ruff check . && .venv/bin/ruff format --check .`
+- `.venv/bin/pytest -q` (integration tests run when `docker compose up -d` is up)
 - `docker compose config`
 
 For early research or data-work changes, validation should usually include:

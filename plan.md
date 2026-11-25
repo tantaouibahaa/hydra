@@ -18,7 +18,7 @@ This plan intentionally starts with infrastructure and paper decisions. Live exe
 Implemented:
 
 - Python project scaffold, local config, structured logging, and API health endpoint.
-- Docker Compose config for Postgres, ClickHouse, Redis, and MinIO.
+- Docker Compose config for Postgres and ClickHouse (memory-capped).
 - Local raw payload persistence under `.hydra-data/raw`.
 - Local JSONL metadata persistence under `.hydra-data/metadata`.
 - Postgres migration starter and adapter path for raw events and canonical markets.
@@ -43,14 +43,20 @@ Implemented:
 - Yes/No complement discrepancy scanner.
 - Fixture-backed tests and `scripts/dev_bootstrap.sh` validation.
 
-Not implemented yet:
+Implemented in v1:
 
-- CLOB WebSocket ingestion.
-- Durable replay-window queries backed by ClickHouse.
-- Strategy performance attribution with latency/spread/fee breakdowns beyond current strategy-level PnL summaries.
-- Grouped-event and negative-risk discrepancy scanners beyond simple Yes/No complements.
-- Tag-specific live domain discovery once real active Polymarket tags are inspected and pinned.
-- Any live execution adapter.
+- CLOB WebSocket ingestion (book, price_change, last_trade_price, tick_size_change) with heartbeat and reconnect into ClickHouse.
+- ClickHouse as-of replay (`book_as_of`, ASOF JOIN) and a 0/1/5/30/300 s latency sweep.
+- Attribution into alpha, latency, spread, depth, fees, exit, partial/missed fills and settlement PnL.
+- Fee-aware, depth-capped neg-risk basket scanner over Gamma events with rule-risk flags.
+- Data-driven Gamma tag discovery with pinned `gamma_tag_ids`.
+- `hydra run` orchestrator, `hydra report` static HTML report, read-only FastAPI endpoints.
+
+Still not implemented (by design or deferred):
+
+- Any live execution adapter (paper only).
+- Semantic (embedding/LLM) source linking; linking is lexical plus resolution-source domain.
+- Maker-order and queue-position simulation.
 
 ## Recommended Stack
 
