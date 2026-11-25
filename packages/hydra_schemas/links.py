@@ -8,4 +8,3 @@ class MarketSourceLink(BaseModel):
     matched_terms: list[str] = Field(default_factory=list)
     evidence: list[str] = Field(default_factory=list)
     requires_manual_review: bool = True
-

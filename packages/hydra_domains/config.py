@@ -3,7 +3,6 @@ from pathlib import Path
 
 from hydra_schemas.domains import DomainConfig
 
-
 DEFAULT_DOMAIN_CONFIG_DIR = Path("config/domains")
 
 

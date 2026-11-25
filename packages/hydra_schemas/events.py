@@ -2,9 +2,8 @@ from datetime import datetime
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
-from pydantic import BaseModel, Field
-
 from hydra_core.time import utc_now
+from pydantic import BaseModel, Field
 
 
 class StoredPayload(BaseModel):
@@ -50,4 +49,3 @@ class RawEventEnvelope(BaseModel):
             parser_version=parser_version,
             metadata=metadata or {},
         )
-

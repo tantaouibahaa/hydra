@@ -19,4 +19,3 @@ def test_normalize_gamma_market_from_fixture() -> None:
     assert market.closed is False
     assert market.negative_risk is False
     assert market.end_time is not None
-

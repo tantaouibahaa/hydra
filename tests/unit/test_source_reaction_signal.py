@@ -17,7 +17,9 @@ def test_build_source_reaction_signal_is_review_only() -> None:
         source="example-regulator",
         source_url="https://example.gov/approvals",
     )
-    book = normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text()))
+    book = normalize_clob_book(
+        json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())
+    )
     market_state = compute_executable_market_state(book, requested_size=50)
     link = link_source_event_to_markets(source_event, [market])[0]
 

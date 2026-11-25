@@ -1,12 +1,18 @@
 from typing import Any
 
 import httpx
-
-from hydra_schemas.trades import HolderPosition, MarketTrade, deterministic_trade_id, timestamp_to_datetime
+from hydra_schemas.trades import (
+    HolderPosition,
+    MarketTrade,
+    deterministic_trade_id,
+    timestamp_to_datetime,
+)
 
 
 class DataApiClient:
-    def __init__(self, *, base_url: str = "https://data-api.polymarket.com", timeout_seconds: float = 15.0):
+    def __init__(
+        self, *, base_url: str = "https://data-api.polymarket.com", timeout_seconds: float = 15.0
+    ):
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
 

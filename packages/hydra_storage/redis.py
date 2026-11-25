@@ -12,4 +12,3 @@ class RedisStore:
 
     def connect_message(self) -> str:
         return "redis adapter scaffolded; use for hot state after collectors are stable"
-

@@ -1,7 +1,9 @@
 from collections.abc import Iterable
 
 
-def size_adjusted_fill_price(levels: Iterable[tuple[float, float]], target_size: float) -> float | None:
+def size_adjusted_fill_price(
+    levels: Iterable[tuple[float, float]], target_size: float
+) -> float | None:
     if target_size <= 0:
         raise ValueError("target_size must be positive")
 
@@ -19,4 +21,3 @@ def size_adjusted_fill_price(levels: Iterable[tuple[float, float]], target_size:
     if filled < target_size:
         return None
     return notional / filled
-

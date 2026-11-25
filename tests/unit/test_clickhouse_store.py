@@ -1,7 +1,6 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-
 from hydra_schemas.books import ExecutableMarketState
 from hydra_storage.clickhouse import (
     ClickHouseConfig,
@@ -18,7 +17,7 @@ def test_split_clickhouse_migration_statements() -> None:
 
 
 def test_clickhouse_datetime64_format() -> None:
-    value = datetime(2026, 6, 1, 12, 0, 0, 123456, tzinfo=timezone.utc)
+    value = datetime(2026, 6, 1, 12, 0, 0, 123456, tzinfo=UTC)
 
     assert _clickhouse_datetime64(value) == "2026-06-01 12:00:00.123"
 
@@ -39,7 +38,7 @@ def test_insert_executable_market_states_formats_json_each_row(monkeypatch) -> N
     state = ExecutableMarketState(
         market_id="sample-market-1",
         token_id="123",
-        observed_at=datetime(2026, 6, 1, 12, 0, 0, tzinfo=timezone.utc),
+        observed_at=datetime(2026, 6, 1, 12, 0, 0, tzinfo=UTC),
         best_bid=0.44,
         best_ask=0.58,
         synthetic_midpoint=0.51,
@@ -55,7 +54,10 @@ def test_insert_executable_market_states_formats_json_each_row(monkeypatch) -> N
     store.insert_executable_market_states([state])
 
     assert calls[0]["url"] == "http://hydra:hydra@localhost:8123"
-    assert calls[0]["params"]["query"] == "INSERT INTO hydra.executable_market_states FORMAT JSONEachRow"
+    assert (
+        calls[0]["params"]["query"]
+        == "INSERT INTO hydra.executable_market_states FORMAT JSONEachRow"
+    )
     assert '"observed_at": "2026-06-01 12:00:00.000"' in calls[0]["content"]
 
 

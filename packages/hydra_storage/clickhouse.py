@@ -1,11 +1,10 @@
+import json
 from dataclasses import dataclass
 from datetime import datetime
-import json
 from pathlib import Path
 from typing import Any
 
 import httpx
-
 from hydra_schemas.books import ExecutableMarketState
 from hydra_schemas.trades import MarketTrade
 
@@ -69,7 +68,9 @@ class ClickHouseStore:
                 "trade_id": trade.trade_id,
                 "market_id": trade.condition_id or "",
                 "token_id": trade.asset or "",
-                "observed_at": _clickhouse_datetime64(trade.observed_at) if trade.observed_at else None,
+                "observed_at": _clickhouse_datetime64(trade.observed_at)
+                if trade.observed_at
+                else None,
                 "price": trade.price,
                 "size": trade.size,
                 "side": trade.side,
@@ -108,7 +109,9 @@ class ClickHouseStore:
             {"market_id": market_id, "limit": limit},
         )
 
-    def select_json_each_row(self, sql: str, parameters: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    def select_json_each_row(
+        self, sql: str, parameters: dict[str, Any] | None = None
+    ) -> list[dict[str, Any]]:
         result = self.execute_with_params(f"{sql.rstrip(';')} FORMAT JSONEachRow", parameters or {})
         return [json.loads(line) for line in result.splitlines() if line.strip()]
 

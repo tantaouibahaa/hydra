@@ -2,7 +2,6 @@ from pathlib import Path
 
 import httpx
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_schemas.events import RawEventEnvelope
@@ -73,7 +72,9 @@ def collect_html_source_event(
 def run(
     source: str = typer.Option(..., help="Stable source name, e.g. example-regulator."),
     source_url: str | None = typer.Option(None, help="Source URL to fetch."),
-    fixture: Path | None = typer.Option(None, help="Load a local HTML fixture instead of fetching."),
+    fixture: Path | None = typer.Option(
+        None, help="Load a local HTML fixture instead of fetching."
+    ),
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
     metadata_backend: str = typer.Option(
         "local",

@@ -10,7 +10,12 @@ URL_RE = re.compile(r"https?://[^\s)>\]]+")
 def parse_market_rules(market: CanonicalMarket) -> ParsedRule:
     text = "\n".join(
         part
-        for part in (market.question, market.description, market.rules_text, market.resolution_source)
+        for part in (
+            market.question,
+            market.description,
+            market.rules_text,
+            market.resolution_source,
+        )
         if part
     )
     evidence: list[str] = []

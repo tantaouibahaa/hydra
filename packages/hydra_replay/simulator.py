@@ -18,14 +18,18 @@ def simulate_order_intent(
             return _rejected(intent, "insufficient ask depth")
         max_price = intent.price * (1 + intent.max_slippage_bps / 10_000)
         if fill_price > max_price:
-            return _rejected(intent, f"buy fill price {fill_price:.4f} exceeds limit {max_price:.4f}")
+            return _rejected(
+                intent, f"buy fill price {fill_price:.4f} exceeds limit {max_price:.4f}"
+            )
     elif side == "sell":
         fill_price = market_state.sell_fill_price
         if fill_price is None:
             return _rejected(intent, "insufficient bid depth")
         min_price = intent.price * (1 - intent.max_slippage_bps / 10_000)
         if fill_price < min_price:
-            return _rejected(intent, f"sell fill price {fill_price:.4f} below limit {min_price:.4f}")
+            return _rejected(
+                intent, f"sell fill price {fill_price:.4f} below limit {min_price:.4f}"
+            )
     else:
         raise ValueError("intent side must be buy or sell")
 
@@ -44,7 +48,9 @@ def simulate_order_intent(
     )
 
 
-def _validate_intent_against_state(intent: OrderIntent, market_state: ExecutableMarketState) -> None:
+def _validate_intent_against_state(
+    intent: OrderIntent, market_state: ExecutableMarketState
+) -> None:
     if intent.mode != "paper":
         raise ValueError("only paper intents can be simulated")
     if intent.market_id != market_state.market_id:

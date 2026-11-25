@@ -1,6 +1,6 @@
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import typer
 
@@ -22,7 +22,9 @@ def run(
     size: float = typer.Option(1.0, min=0.000001, help="Size for executable fill simulation."),
     min_edge: float = typer.Option(0.01, min=0.0, help="Minimum gross edge."),
 ) -> None:
-    yes_snapshot = normalize_clob_book(json.loads(yes_book_fixture.read_text()), market_id=market_id)
+    yes_snapshot = normalize_clob_book(
+        json.loads(yes_book_fixture.read_text()), market_id=market_id
+    )
     no_snapshot = normalize_clob_book(json.loads(no_book_fixture.read_text()), market_id=market_id)
     yes_state = compute_executable_market_state(yes_snapshot, requested_size=size)
     no_state = compute_executable_market_state(no_snapshot, requested_size=size)

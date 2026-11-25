@@ -10,4 +10,3 @@ class LiveDisabledAdapter:
         raise LiveExecutionDisabled(
             f"live execution is disabled; rejected intent {intent.intent_id}"
         )
-

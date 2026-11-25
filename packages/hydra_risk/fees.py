@@ -5,4 +5,3 @@ def polymarket_fee_estimate(price: float, size: float, fee_rate_bps: float) -> f
         raise ValueError("size must be non-negative")
     fee_rate = fee_rate_bps / 10_000
     return size * fee_rate * price * (1 - price)
-

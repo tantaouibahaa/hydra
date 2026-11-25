@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_polymarket.data_api import DataApiClient, normalize_holders_response
@@ -25,7 +24,9 @@ def collect_holders(
     metadata_backend: str = "local",
 ) -> list[HolderPosition]:
     settings = get_settings()
-    object_store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
+    object_store = LocalObjectStore(
+        root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket
+    )
     metadata_store = _metadata_store(metadata_backend)
 
     if fixture:
@@ -43,7 +44,9 @@ def collect_holders(
     for payload in payloads:
         raw_event_id = None
         if write_raw:
-            stored_payload = object_store.put_json(source="polymarket/data-api/holders", payload=payload)
+            stored_payload = object_store.put_json(
+                source="polymarket/data-api/holders", payload=payload
+            )
             envelope = RawEventEnvelope.from_stored_payload(
                 source="polymarket.data_api.holders",
                 source_type="holders",

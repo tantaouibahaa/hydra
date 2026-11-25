@@ -2,13 +2,14 @@ from datetime import datetime
 from typing import Any
 
 import httpx
-
 from hydra_risk.liquidity import size_adjusted_fill_price
 from hydra_schemas.books import BookLevel, ExecutableMarketState, OrderBookSnapshot
 
 
 class ClobClient:
-    def __init__(self, *, base_url: str = "https://clob.polymarket.com", timeout_seconds: float = 15.0):
+    def __init__(
+        self, *, base_url: str = "https://clob.polymarket.com", timeout_seconds: float = 15.0
+    ):
         self.base_url = base_url.rstrip("/")
         self.timeout_seconds = timeout_seconds
 
@@ -32,7 +33,9 @@ def normalize_clob_book(
     market_id: str | None = None,
     raw_event_id: str | None = None,
 ) -> OrderBookSnapshot:
-    resolved_token_id = token_id or _first_string(payload, "token_id", "tokenId", "asset_id", "assetId")
+    resolved_token_id = token_id or _first_string(
+        payload, "token_id", "tokenId", "asset_id", "assetId"
+    )
     if not resolved_token_id:
         raise ValueError("CLOB book payload is missing token id")
 

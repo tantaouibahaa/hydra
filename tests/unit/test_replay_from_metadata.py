@@ -21,7 +21,9 @@ def test_build_replay_window_from_local_metadata(tmp_path) -> None:
         source="example-regulator",
         source_url="https://example.gov/approvals",
     )
-    book = normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text()))
+    book = normalize_clob_book(
+        json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())
+    )
     market_state = compute_executable_market_state(book, requested_size=10)
     link = link_source_event_to_markets(source_event, [market])[0]
     signal = build_source_reaction_signal(

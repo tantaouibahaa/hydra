@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import typer
-
 from hydra_contracts.linker import link_source_event_to_markets
 from hydra_core.config import get_settings
 from hydra_domains.config import load_domain_config
@@ -27,7 +26,8 @@ def link_domain_sources_from_local_metadata(
     candidates = [
         candidate
         for candidate in store.list_domain_market_candidates()
-        if candidate.domain_id == domain_id and (market_id is None or candidate.market_id == market_id)
+        if candidate.domain_id == domain_id
+        and (market_id is None or candidate.market_id == market_id)
     ]
     markets = [candidate.market for candidate in candidates]
     source_events = [event for event in store.list_source_events() if event.source in source_ids]

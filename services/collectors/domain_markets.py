@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_domains.config import load_domain_config
@@ -29,10 +28,14 @@ def collect_domain_markets(
 ) -> list[DomainMarketCandidate]:
     settings = get_settings()
     config = load_domain_config(domain_id)
-    raw_store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
+    raw_store = LocalObjectStore(
+        root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket
+    )
     metadata_store = _metadata_store(metadata_backend)
 
-    payloads = _load_payloads(fixture) if fixture else _fetch_payloads(config.gamma_tag_ids, limit, offset)
+    payloads = (
+        _load_payloads(fixture) if fixture else _fetch_payloads(config.gamma_tag_ids, limit, offset)
+    )
     markets = [normalize_gamma_market(payload) for payload in payloads[:limit]]
     candidates = filter_domain_markets(markets, config, min_score=min_score)
 
@@ -75,7 +78,7 @@ def run(
     min_score: float = typer.Option(0.2, min=0.0, max=1.0, help="Minimum domain match score."),
     fixture: Path | None = typer.Option(
         None,
-        help="Load market fixture JSON instead of calling Gamma. Supports object, list, or {markets: [...]}.",
+        help="Market fixture JSON (object, list, or {markets: [...]}) instead of Gamma.",
     ),
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
     metadata_backend: str = typer.Option("local", help="Metadata backend: local or none."),

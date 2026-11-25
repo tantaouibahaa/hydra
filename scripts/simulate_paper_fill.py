@@ -1,6 +1,6 @@
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import typer
 
@@ -42,11 +42,15 @@ def run(
         max_slippage_bps=max_slippage_bps,
     )
     entry_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(entry_book_fixture.read_text()), market_id=market_id, token_id=token_id),
+        normalize_clob_book(
+            json.loads(entry_book_fixture.read_text()), market_id=market_id, token_id=token_id
+        ),
         requested_size=size,
     )
     mark_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(mark_book_fixture.read_text()), market_id=market_id, token_id=token_id),
+        normalize_clob_book(
+            json.loads(mark_book_fixture.read_text()), market_id=market_id, token_id=token_id
+        ),
         requested_size=size,
     )
     fill = simulate_order_intent(intent=intent, market_state=entry_state)

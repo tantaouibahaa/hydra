@@ -1,2 +1,1 @@
 """Filings source connector placeholder."""
-

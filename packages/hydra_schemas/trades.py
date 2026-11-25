@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
@@ -58,7 +58,7 @@ def deterministic_trade_id(payload: dict[str, Any]) -> str:
 def timestamp_to_datetime(timestamp: int | None) -> datetime | None:
     if timestamp is None:
         return None
-    return datetime.fromtimestamp(timestamp, tz=timezone.utc)
+    return datetime.fromtimestamp(timestamp, tz=UTC)
 
 
 def _first_string(payload: dict[str, Any], *keys: str) -> str | None:
@@ -69,4 +69,3 @@ def _first_string(payload: dict[str, Any], *keys: str) -> str | None:
             if stripped:
                 return stripped
     return None
-

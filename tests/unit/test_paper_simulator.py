@@ -18,7 +18,9 @@ def test_simulate_buy_paper_intent_and_attribute_to_mark() -> None:
         size=50,
     )
     entry_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())
+        ),
         requested_size=50,
     )
 
@@ -42,7 +44,9 @@ def test_simulate_buy_rejects_when_limit_is_too_low() -> None:
         size=50,
     )
     entry_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_book.json").read_text())
+        ),
         requested_size=50,
     )
 

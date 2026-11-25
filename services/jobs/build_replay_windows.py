@@ -1,2 +1,1 @@
 """Replay-window builder placeholder."""
-

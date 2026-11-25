@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_polymarket.clob import (

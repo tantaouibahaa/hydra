@@ -1,12 +1,12 @@
 from pathlib import Path
 
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_domains.config import load_domain_config
 from hydra_domains.sources import select_watch_sources, watch_source_id
 from hydra_schemas.sources import SourceEvent
+
 from services.collectors.source_events import collect_html_source_event
 
 app = typer.Typer(help="Collect configured authoritative sources for one Hydra domain.")
@@ -25,7 +25,9 @@ def collect_domain_source_events(
     events: list[SourceEvent] = []
     for source in select_watch_sources(config, source_id=source_id, limit=limit):
         if source.source_type != "html":
-            raise ValueError(f"unsupported source_type for {watch_source_id(source)}: {source.source_type}")
+            raise ValueError(
+                f"unsupported source_type for {watch_source_id(source)}: {source.source_type}"
+            )
         events.append(
             collect_html_source_event(
                 source=watch_source_id(source),
@@ -58,7 +60,9 @@ def run(
         help="Use one local HTML fixture for each configured source instead of fetching live URLs.",
     ),
     no_write_raw: bool = typer.Option(False, help="Skip raw payload persistence."),
-    metadata_backend: str = typer.Option("local", help="Metadata backend: local, postgres, or none."),
+    metadata_backend: str = typer.Option(
+        "local", help="Metadata backend: local, postgres, or none."
+    ),
 ) -> None:
     configure_logging(get_settings().log_level)
     events = collect_domain_source_events(

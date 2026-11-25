@@ -3,7 +3,6 @@ from datetime import datetime
 from typing import Any
 
 import httpx
-
 from hydra_schemas.markets import CanonicalMarket
 
 

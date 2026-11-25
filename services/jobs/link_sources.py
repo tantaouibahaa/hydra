@@ -1,2 +1,1 @@
 """Source linking job placeholder."""
-

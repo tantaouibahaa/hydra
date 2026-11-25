@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field
-
 from hydra_core.time import utc_now
+from pydantic import BaseModel, Field
 
 
 class BookLevel(BaseModel):
@@ -33,4 +32,3 @@ class ExecutableMarketState(BaseModel):
     display_price_risky: bool = False
     depth_available_for_buy: bool = False
     depth_available_for_sell: bool = False
-

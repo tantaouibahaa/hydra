@@ -95,7 +95,9 @@ def _terms(text: str) -> set[str]:
     return terms
 
 
-def _evidence(source_event: SourceEvent, market: CanonicalMarket, matched_terms: list[str]) -> list[str]:
+def _evidence(
+    source_event: SourceEvent, market: CanonicalMarket, matched_terms: list[str]
+) -> list[str]:
     evidence = [f"matched terms: {', '.join(matched_terms[:12])}"]
     if source_event.title:
         evidence.append(f"source title: {source_event.title}")

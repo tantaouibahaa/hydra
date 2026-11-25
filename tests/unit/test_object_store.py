@@ -11,4 +11,3 @@ def test_local_object_store_is_content_addressed(tmp_path) -> None:
     assert first.payload_hash == second.payload_hash
     assert first.object_path == second.object_path
     assert store.read_text(first.object_path) == '{"market":"abc","value":1}'
-

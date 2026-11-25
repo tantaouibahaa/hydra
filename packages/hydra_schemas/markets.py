@@ -25,4 +25,3 @@ class CanonicalMarket(BaseModel):
     taker_order_delay: int | None = None
     group_key: str | None = None
     raw_payload: dict[str, Any] = Field(default_factory=dict)
-

@@ -1,5 +1,4 @@
 import typer
-
 from hydra_domains.config import load_domain_config
 
 app = typer.Typer(help="List configured authoritative sources for one Hydra domain.")

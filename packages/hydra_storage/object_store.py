@@ -1,7 +1,7 @@
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +24,7 @@ class LocalObjectStore:
     ) -> StoredPayload:
         encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         payload_hash = hashlib.sha256(encoded).hexdigest()
-        stamp = observed_at or datetime.now(timezone.utc)
+        stamp = observed_at or datetime.now(UTC)
         source_prefix = _safe_prefix(source)
         relative_path = Path(source_prefix) / stamp.strftime("%Y/%m/%d") / f"{payload_hash}.json"
         target = self.bucket_dir / relative_path
@@ -48,4 +48,3 @@ class LocalObjectStore:
 def _safe_prefix(value: str) -> str:
     cleaned = re.sub(r"[^a-zA-Z0-9/_-]+", "-", value.strip()).strip("-")
     return cleaned or "unknown"
-

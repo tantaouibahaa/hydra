@@ -41,9 +41,7 @@ def build_domain_replay_summary(
         "signal_id",
     )
     book_states = [
-        state
-        for state in store.list_executable_market_states()
-        if state.market_id == market_id
+        state for state in store.list_executable_market_states() if state.market_id == market_id
     ]
     paper_decisions = _dedupe_by_id(
         [intent for intent in store.list_order_intents() if intent.market_id == market_id],

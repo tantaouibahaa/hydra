@@ -14,4 +14,3 @@ class ParsedRule(BaseModel):
     ambiguity_flags: list[str] = Field(default_factory=list)
     requires_manual_review: bool = True
     evidence: list[str] = Field(default_factory=list)
-

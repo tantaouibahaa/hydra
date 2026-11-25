@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-
 from hydra_core.config import get_settings
 
 app = FastAPI(title="Hydra API", version="0.1.0")
@@ -9,4 +8,3 @@ app = FastAPI(title="Hydra API", version="0.1.0")
 def health() -> dict[str, str]:
     settings = get_settings()
     return {"status": "ok", "environment": settings.env}
-

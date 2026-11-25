@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field
-
 from hydra_core.time import utc_now
+from pydantic import BaseModel, Field
 
 
 class SourceEvent(BaseModel):
@@ -18,4 +17,3 @@ class SourceEvent(BaseModel):
     payload_hash: str | None = None
     source_tier: str = "authoritative"
     extracted_entities: list[str] = Field(default_factory=list)
-

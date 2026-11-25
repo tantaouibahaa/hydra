@@ -9,4 +9,3 @@ class SourceDocument:
     title: str | None
     observed_at: datetime | None
     body: str
-

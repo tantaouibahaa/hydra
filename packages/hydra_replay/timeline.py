@@ -56,9 +56,7 @@ def build_replay_window_from_local_metadata(
     market = markets[-1]
 
     market_states = [
-        state
-        for state in store.list_executable_market_states()
-        if state.market_id == market_id
+        state for state in store.list_executable_market_states() if state.market_id == market_id
     ]
     links = [link for link in store.list_market_source_links() if link.market_id == market_id]
     signals = [signal for signal in store.list_signals() if signal.market_id == market_id]

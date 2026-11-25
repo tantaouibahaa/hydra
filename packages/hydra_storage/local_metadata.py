@@ -1,17 +1,16 @@
 import json
 from pathlib import Path
 
-from pydantic import BaseModel
-
 from hydra_schemas.books import ExecutableMarketState, OrderBookSnapshot
 from hydra_schemas.domains import DomainMarketCandidate
 from hydra_schemas.events import RawEventEnvelope
+from hydra_schemas.execution import FillAttribution, OrderIntent, SimulatedFill
 from hydra_schemas.links import MarketSourceLink
 from hydra_schemas.markets import CanonicalMarket
 from hydra_schemas.signals import MarketSignal
-from hydra_schemas.trades import HolderPosition, MarketTrade
 from hydra_schemas.sources import SourceEvent
-from hydra_schemas.execution import FillAttribution, OrderIntent, SimulatedFill
+from hydra_schemas.trades import HolderPosition, MarketTrade
+from pydantic import BaseModel
 
 
 class LocalMetadataStore:
@@ -98,7 +97,9 @@ class LocalMetadataStore:
         return [OrderIntent.model_validate(row) for row in self.read_jsonl("order_intents.jsonl")]
 
     def list_simulated_fills(self) -> list[SimulatedFill]:
-        return [SimulatedFill.model_validate(row) for row in self.read_jsonl("simulated_fills.jsonl")]
+        return [
+            SimulatedFill.model_validate(row) for row in self.read_jsonl("simulated_fills.jsonl")
+        ]
 
     def list_fill_attributions(self) -> list[FillAttribution]:
         return [

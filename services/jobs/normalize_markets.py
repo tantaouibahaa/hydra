@@ -1,2 +1,1 @@
 """Market normalization job placeholder."""
-

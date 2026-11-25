@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 
 import typer
-
 from hydra_core.config import get_settings
 from hydra_core.logging import configure_logging
 from hydra_polymarket.data_api import DataApiClient, normalize_trade
@@ -27,7 +26,9 @@ def collect_trades(
     metadata_backend: str = "local",
 ) -> list[MarketTrade]:
     settings = get_settings()
-    object_store = LocalObjectStore(root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket)
+    object_store = LocalObjectStore(
+        root_dir=settings.raw_payload_dir, bucket=settings.object_store_bucket
+    )
     metadata_store = _metadata_store(metadata_backend)
 
     if fixture:
@@ -49,7 +50,9 @@ def collect_trades(
     for payload in payloads[:limit]:
         raw_event_id = None
         if write_raw:
-            stored_payload = object_store.put_json(source="polymarket/data-api/trades", payload=payload)
+            stored_payload = object_store.put_json(
+                source="polymarket/data-api/trades", payload=payload
+            )
             envelope = RawEventEnvelope.from_stored_payload(
                 source="polymarket.data_api.trades",
                 source_type="trade",

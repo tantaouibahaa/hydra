@@ -7,11 +7,15 @@ from hydra_signals.discrepancy import scan_yes_no_complement
 
 def test_scan_yes_no_complement_finds_buy_sum_below_one() -> None:
     yes_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_yes_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_yes_book.json").read_text())
+        ),
         requested_size=10,
     )
     no_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_no_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_no_book.json").read_text())
+        ),
         requested_size=10,
     )
 
@@ -30,11 +34,15 @@ def test_scan_yes_no_complement_finds_buy_sum_below_one() -> None:
 
 def test_scan_yes_no_complement_respects_min_edge() -> None:
     yes_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_yes_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_yes_book.json").read_text())
+        ),
         requested_size=10,
     )
     no_state = compute_executable_market_state(
-        normalize_clob_book(json.loads(Path("tests/fixtures/polymarket/sample_no_book.json").read_text())),
+        normalize_clob_book(
+            json.loads(Path("tests/fixtures/polymarket/sample_no_book.json").read_text())
+        ),
         requested_size=10,
     )
 

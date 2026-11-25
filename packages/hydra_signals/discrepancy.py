@@ -1,6 +1,5 @@
-from pydantic import BaseModel, Field
-
 from hydra_schemas.books import ExecutableMarketState
+from pydantic import BaseModel, Field
 
 
 class ComplementDiscrepancy(BaseModel):

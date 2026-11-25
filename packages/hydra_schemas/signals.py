@@ -1,8 +1,7 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field
-
 from hydra_core.time import utc_now
+from pydantic import BaseModel, Field
 
 
 class MarketSignal(BaseModel):
@@ -24,4 +23,3 @@ class MarketSignal(BaseModel):
     expected_value_after_costs: float | None = None
     recommended_action: str = "review"
     paper_order_intent_id: str | None = None
-

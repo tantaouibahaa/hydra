@@ -1,5 +1,5 @@
-from html.parser import HTMLParser
 import re
+from html.parser import HTMLParser
 from uuid import NAMESPACE_URL, uuid5
 
 from hydra_schemas.sources import SourceEvent
