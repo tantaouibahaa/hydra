@@ -148,4 +148,4 @@ fails instead of skipping.
   items" and are logged.
 
 See [`docs/`](docs) for the architecture notes, data contracts and runbooks, and
-[`deep-research-report.md`](deep-research-report.md) for the original research thesis.
+[`docs/research-thesis.md`](docs/research-thesis.md) for the original research thesis.
